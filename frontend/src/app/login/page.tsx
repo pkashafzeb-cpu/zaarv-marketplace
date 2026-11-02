@@ -32,7 +32,7 @@ export default function LoginPage() {
         else router.push("/");
       }
     } catch (err: any) {
-      setError(err.response?.data?.error || "Invalid credentials");
+      setError(err.response?.data?.error || (err.message?.includes('Network Error') ? 'Network error: backend unreachable. Please ensure the backend server is running.' : 'Invalid credentials'));
     } finally {
       setLoading(false);
     }
