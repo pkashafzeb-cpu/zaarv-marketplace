@@ -1,0 +1,224 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import api from "@/lib/api";
+import { Package, Truck, CheckCircle2, Clock, AlertCircle, ChevronDown } from "lucide-react";
+
+export default function SellerOrdersPage() {
+  const [orders, setOrders] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
+  const [processingId, setProcessingId] = useState<string | null>(null);
+  const [trackingInputs, setTrackingInputs] = useState<Record<string, { carrier: string; trackingNumber: string }>>({});
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  const fetchOrders = async () => {
+    try {
+      const res = await api.get('/orders/seller-orders');
+      if (res.data.success) {
+        setOrders(res.data.data);
+      }
+    } catch (err: any) {
+      setError("Failed to load orders.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddTracking = async (orderId: string) => {
+    const input = trackingInputs[orderId];
+    if (!input?.carrier || !input?.trackingNumber) {
+      alert("Please enter carrier and tracking number.");
+      return;
+    }
+    setProcessingId(orderId);
+    try {
+      await api.post('/orders/tracking', {
+        sellerOrderId: orderId,
+        carrier: input.carrier,
+        trackingNumber: input.trackingNumber
+      });
+      await fetchOrders();
+    } catch (err: any) {
+      alert(err.response?.data?.error || "Failed to add tracking.");
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  const getStatusBadge = (status: string) => {
+    const styles: Record<string, string> = {
+      PENDING: "bg-amber-100 text-amber-800 border-amber-200",
+      PROCESSING: "bg-green-100 text-green-900 border-green-200",
+      SHIPPED: "bg-green-100 text-green-900 border-green-200",
+      DELIVERED: "bg-green-100 text-green-800 border-green-200",
+      CANCELLED: "bg-red-100 text-red-800 border-red-200",
+    };
+    return styles[status] || "bg-gray-100 text-gray-800 border-gray-200";
+  };
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-500">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Incoming Orders</h1>
+        <p className="mt-1 text-sm text-gray-500">Manage, fulfill, and track orders placed for your products.</p>
+      </div>
+
+      {error && (
+        <div className="bg-red-50 text-red-600 p-4 rounded-sm flex items-center">
+          <AlertCircle className="w-5 h-5 mr-2" /> {error}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="flex justify-center py-16">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-800"></div>
+        </div>
+      ) : orders.length === 0 ? (
+        <div className="bg-white rounded-sm border border-gray-100 shadow-sm p-16 text-center">
+          <Package className="w-16 h-16 text-gray-200 mx-auto mb-4" />
+          <h2 className="text-xl font-bold text-gray-900 mb-2">No orders yet</h2>
+          <p className="text-gray-500">When customers buy your products, orders will appear here.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {orders.map((order) => (
+            <div key={order.id} className="bg-white rounded-sm border border-gray-100 shadow-sm overflow-hidden">
+              {/* Order Header */}
+              <button 
+                onClick={() => setExpandedOrder(expandedOrder === order.id ? null : order.id)}
+                className="w-full px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-gray-50/50 transition-colors text-left"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="p-2.5 bg-gray-100 rounded-sm">
+                    <Package className="w-5 h-5 text-gray-600" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-gray-900">Order #{order.id.slice(0, 8).toUpperCase()}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">{new Date(order.createdAt).toLocaleDateString()} · {order.items?.length || 0} item(s)</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="text-lg font-black text-gray-900">
+                    ${(order.sellerAmountCents / 100).toFixed(2)}
+                  </span>
+                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${getStatusBadge(order.status)}`}>
+                    {order.status}
+                  </span>
+                  <ChevronDown className={`w-5 h-5 text-gray-400 transition-transform ${expandedOrder === order.id ? 'rotate-180' : ''}`} />
+                </div>
+              </button>
+
+              {/* Expanded Details */}
+              {expandedOrder === order.id && (
+                <div className="border-t border-gray-100 px-6 py-6 space-y-6">
+                  {/* Customer Info */}
+                  <div className="bg-gray-50 rounded-sm p-4">
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Customer</p>
+                    <p className="text-sm font-medium text-gray-900">
+                      {order.masterOrder?.customer?.firstName} {order.masterOrder?.customer?.lastName}
+                    </p>
+                    <p className="text-sm text-gray-500">{order.masterOrder?.customer?.email}</p>
+                  </div>
+
+                  {/* Items Table */}
+                  <div>
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Order Items</p>
+                    <div className="space-y-3">
+                      {order.items?.map((item: any) => (
+                        <div key={item.id} className="flex items-center gap-4 bg-gray-50 rounded-sm p-4">
+                          <div className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <Package className="w-5 h-5 text-gray-400" />
+                          </div>
+                          <div className="flex-1">
+                            <p className="text-sm font-semibold text-gray-900">{item.product?.title || "Product"}</p>
+                            <p className="text-xs text-gray-500">Qty: {item.quantity} · ${((item.priceAtPurchaseCents || 0) / 100).toFixed(2)} each</p>
+                          </div>
+                          <p className="text-sm font-bold text-gray-900">
+                            ${(((item.priceAtPurchaseCents || 0) * item.quantity) / 100).toFixed(2)}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Financial Breakdown */}
+                  <div className="bg-gray-50 rounded-sm p-4 text-sm space-y-2">
+                    <div className="flex justify-between text-gray-600">
+                      <span>Subtotal</span>
+                      <span>${((order.sellerAmountCents + (order.platformFeeCents || 0)) / 100).toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between text-red-600">
+                      <span>Platform Commission</span>
+                      <span>-${((order.platformFeeCents || 0) / 100).toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between font-bold text-gray-900 border-t border-gray-200 pt-2 text-base">
+                      <span>Your Earnings</span>
+                      <span>${(order.sellerAmountCents / 100).toFixed(2)}</span>
+                    </div>
+                  </div>
+
+                  {/* Add Tracking Section */}
+                  {(order.status === 'PENDING' || order.status === 'PROCESSING') && (
+                    <div className="bg-green-50 rounded-sm p-5 border border-green-100">
+                      <p className="text-sm font-bold text-green-900 mb-3 flex items-center">
+                        <Truck className="w-4 h-4 mr-2" /> Add Shipping & Mark as Shipped
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <input
+                          type="text"
+                          placeholder="Carrier (e.g. DHL, FedEx)"
+                          value={trackingInputs[order.id]?.carrier || ""}
+                          onChange={(e) => setTrackingInputs({
+                            ...trackingInputs,
+                            [order.id]: { ...trackingInputs[order.id], carrier: e.target.value }
+                          })}
+                          className="py-2.5 px-3 border border-green-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-green-700 focus:border-transparent"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Tracking Number"
+                          value={trackingInputs[order.id]?.trackingNumber || ""}
+                          onChange={(e) => setTrackingInputs({
+                            ...trackingInputs,
+                            [order.id]: { ...trackingInputs[order.id], trackingNumber: e.target.value }
+                          })}
+                          className="py-2.5 px-3 border border-green-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-green-700 focus:border-transparent"
+                        />
+                      </div>
+                      <button
+                        onClick={() => handleAddTracking(order.id)}
+                        disabled={processingId === order.id}
+                        className="w-full sm:w-auto px-6 py-2.5 bg-green-800 hover:bg-green-900 text-white text-sm font-semibold rounded-lg transition-colors disabled:opacity-50"
+                      >
+                        {processingId === order.id ? "Submitting..." : "Ship Order"}
+                      </button>
+                    </div>
+                  )}
+
+                  {order.status === 'SHIPPED' && (
+                    <div className="bg-green-50 rounded-sm p-4 border border-green-100 flex items-center gap-3">
+                      <CheckCircle2 className="w-5 h-5 text-green-600" />
+                      <p className="text-sm font-medium text-green-800">Order has been shipped. Waiting for delivery confirmation.</p>
+                    </div>
+                  )}
+
+                  {order.status === 'DELIVERED' && (
+                    <div className="bg-green-50 rounded-sm p-4 border border-green-100 flex items-center gap-3">
+                      <CheckCircle2 className="w-5 h-5 text-green-600" />
+                      <p className="text-sm font-medium text-green-800">Order delivered successfully. Funds have been credited to your balance.</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

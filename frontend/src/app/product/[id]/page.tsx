@@ -1,0 +1,419 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import api from "@/lib/api";
+import { useAuthStore } from "@/store/useAuthStore";
+import { ShoppingCart, Star, Truck, ShieldCheck, ArrowLeft, Package, Tag, Award, RotateCcw, Heart } from "lucide-react";
+import Link from "next/link";
+import ReviewSection from "@/components/ReviewSection";
+
+const CONDITION_LABELS: Record<string, { label: string; color: string }> = {
+  NEW:           { label: "New",               color: "bg-green-100 text-green-800" },
+  OPEN_BOX:      { label: "Open Box",           color: "bg-blue-100 text-blue-800" },
+  USED_LIKE_NEW: { label: "Used – Like New",    color: "bg-sky-100 text-sky-800" },
+  USED_GOOD:     { label: "Used – Good",        color: "bg-yellow-100 text-yellow-800" },
+  USED_FAIR:     { label: "Used – Fair",        color: "bg-orange-100 text-orange-800" },
+  REFURBISHED:   { label: "Refurbished",        color: "bg-purple-100 text-purple-800" },
+  FOR_PARTS:     { label: "For Parts / Not Working", color: "bg-red-100 text-red-700" },
+};
+
+export default function ProductDetailPage() {
+  const { id } = useParams();
+  const router = useRouter();
+  const { isAuthenticated } = useAuthStore();
+
+  const [product, setProduct] = useState<any>(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [addingToCart, setAddingToCart] = useState(false);
+  const [cartSuccess, setCartSuccess] = useState(false);
+  const [inWishlist, setInWishlist] = useState(false);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
+
+  // Variant selection
+  const [selectedVariant, setSelectedVariant] = useState<any>(null);
+
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        const res = await api.get(`/catalog/products/${id}`);
+        if (res.data.success) {
+          const p = res.data.data;
+          setProduct(p);
+          // Pre-select first active variant if product has variants
+          if (p.hasVariants && p.variants?.length > 0) {
+            const firstActive = p.variants.find((v: any) => v.isActive !== false);
+            if (firstActive) setSelectedVariant(firstActive);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load product", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (id) {
+      fetchProduct();
+      if (isAuthenticated) {
+        checkWishlist();
+      }
+    }
+  }, [id, isAuthenticated]);
+
+  const checkWishlist = async () => {
+    try {
+      const res = await api.get(`/wishlist/check/${id}`);
+      if (res.data.success) {
+        setInWishlist(res.data.inWishlist);
+      }
+    } catch (err) {
+      // Ignore
+    }
+  };
+
+  const handleToggleWishlist = async () => {
+    if (!isAuthenticated) {
+      router.push('/login');
+      return;
+    }
+    setWishlistLoading(true);
+    try {
+      if (inWishlist) {
+        await api.delete(`/wishlist/${id}`);
+        setInWishlist(false);
+      } else {
+        await api.post('/wishlist/add', { productId: id });
+        setInWishlist(true);
+      }
+    } catch (err: any) {
+      alert(err.response?.data?.error || "Wishlist action failed");
+    } finally {
+      setWishlistLoading(false);
+    }
+  };
+
+  const handleAddToCart = async () => {
+    if (!isAuthenticated) {
+      router.push('/login');
+      return;
+    }
+
+    setAddingToCart(true);
+    try {
+      const payload: any = { productId: id, quantity: 1 };
+      if (selectedVariant) payload.variantId = selectedVariant.id;
+
+      const res = await api.post('/cart/add', payload);
+      if (res.data.success) {
+        setCartSuccess(true);
+        setTimeout(() => setCartSuccess(false), 3000);
+      }
+    } catch (err: any) {
+      if (err?.response?.status === 403) {
+        alert("Only customers can add items to cart. Please log in with a customer account.");
+      } else {
+        alert(err.response?.data?.error || "Failed to add to cart");
+      }
+    } finally {
+      setAddingToCart(false);
+    }
+  };
+
+  // Determine displayed price & stock (variant overrides base)
+  const displayPrice = selectedVariant
+    ? selectedVariant.priceCents
+    : product?.priceCents;
+  const displayStock = selectedVariant
+    ? selectedVariant.stock
+    : product?.stock;
+  const originalPrice = product?.originalPriceCents;
+
+  const imageBase = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5000';
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-800"></div>
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center">
+        <h1 className="text-2xl font-bold text-gray-900 mb-4">Product Not Found</h1>
+        <Link href="/" className="text-green-800 hover:underline">Return to Storefront</Link>
+      </div>
+    );
+  }
+
+  const conditionInfo = product.condition ? CONDITION_LABELS[product.condition] : null;
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <Link href="/" className="inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-900 mb-8 transition-colors">
+          <ArrowLeft className="w-4 h-4 mr-2" /> Back to Catalog
+        </Link>
+
+        <div className="bg-white rounded-sm shadow-sm border border-gray-100 overflow-hidden flex flex-col lg:flex-row">
+
+          {/* ── Image Gallery ── */}
+          <div className="lg:w-1/2 p-6 flex flex-col items-center justify-between border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+            {/* Main Stage (1:1 fixed-ratio) */}
+            <div className="w-full max-w-[480px] aspect-square bg-[#f8f8f8] rounded border border-gray-200 relative flex items-center justify-center overflow-hidden p-4 group">
+              {product.images && product.images.length > 0 ? (
+                <img
+                  src={`${imageBase}${product.images[activeImageIndex] || product.images[0]}`}
+                  alt={product.title}
+                  className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                />
+              ) : (
+                <Package className="w-24 h-24 text-gray-300" />
+              )}
+              {/* Condition badge overlay */}
+              {conditionInfo && (
+                <span className={`absolute top-3 left-3 px-2 py-1 rounded text-xs font-semibold ${conditionInfo.color}`}>
+                  {conditionInfo.label}
+                </span>
+              )}
+            </div>
+
+            {/* Thumbnail Row */}
+            {product.images && product.images.length > 1 && (
+              <div className="w-full max-w-[480px] flex items-center gap-3 mt-4 overflow-x-auto pb-2">
+                {product.images.map((img: string, idx: number) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveImageIndex(idx)}
+                    onMouseEnter={() => setActiveImageIndex(idx)}
+                    className={`relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 aspect-square rounded border-2 overflow-hidden bg-[#fafafa] flex items-center justify-center p-1 transition-all ${
+                      activeImageIndex === idx
+                        ? 'border-green-800 shadow-sm ring-1 ring-green-800'
+                        : 'border-gray-200 hover:border-gray-400 opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={`${imageBase}${img}`}
+                      alt={`${product.title} thumbnail ${idx + 1}`}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* ── Product Details ── */}
+          <div className="lg:w-1/2 p-8 lg:p-12 flex flex-col">
+
+            {/* Badges row */}
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              {conditionInfo && (
+                <span className={`inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold ${conditionInfo.color}`}>
+                  <Award className="w-3.5 h-3.5 mr-1" />
+                  {conditionInfo.label}
+                </span>
+              )}
+              {product.brand && (
+                <span className="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold bg-gray-100 text-gray-700">
+                  <Tag className="w-3.5 h-3.5 mr-1" />
+                  {product.brand}
+                </span>
+              )}
+              {product.category?.name && (
+                <span className="text-xs text-gray-400">{product.category.name}</span>
+              )}
+            </div>
+
+            {/* Rating */}
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div className="flex text-amber-400">
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`w-4 h-4 ${
+                        product.averageRating && i < Math.round(product.averageRating)
+                          ? "fill-current"
+                          : "text-gray-200"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="text-sm font-medium text-gray-600">
+                  {product.averageRating > 0 ? product.averageRating.toFixed(1) : "No reviews yet"}{" "}
+                  ({product.reviewCount || 0} reviews)
+                </span>
+              </div>
+
+              {/* Wishlist Button */}
+              <button
+                onClick={handleToggleWishlist}
+                disabled={wishlistLoading}
+                className="p-2 rounded-full border border-gray-200 hover:border-red-300 text-gray-400 hover:text-red-500 transition-colors"
+                title={inWishlist ? "Remove from Wishlist" : "Save to Wishlist"}
+              >
+                <Heart className={`w-5 h-5 ${inWishlist ? "fill-red-500 text-red-500" : ""}`} />
+              </button>
+            </div>
+
+            {/* Title */}
+            <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-2">
+              {product.title}
+            </h1>
+            <p className="text-sm font-medium text-gray-500 mb-6">
+              Sold by{" "}
+              <Link href={`/store/${product.sellerId}`} className="text-green-800 hover:underline">
+                {product.seller?.store?.name || 'Independent Seller'}
+              </Link>
+            </p>
+
+            {/* Price */}
+            <div className="flex items-baseline gap-3 mb-6">
+              <span className="text-4xl font-black text-green-800">
+                ${(displayPrice / 100).toFixed(2)}
+              </span>
+              {originalPrice && originalPrice > displayPrice && (
+                <>
+                  <span className="text-lg text-gray-400 line-through">
+                    ${(originalPrice / 100).toFixed(2)}
+                  </span>
+                  <span className="text-sm font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded">
+                    {Math.round((1 - displayPrice / originalPrice) * 100)}% OFF
+                  </span>
+                </>
+              )}
+            </div>
+
+            {/* ── Variant Selector ── */}
+            {product.hasVariants && product.variants?.length > 0 && (
+              <div className="mb-6">
+                <p className="text-sm font-semibold text-gray-700 mb-2">Select Option</p>
+                <div className="flex flex-wrap gap-2">
+                  {product.variants
+                    .filter((v: any) => v.isActive !== false)
+                    .map((variant: any) => {
+                      const opts = typeof variant.options === 'string'
+                        ? JSON.parse(variant.options)
+                        : variant.options;
+                      const label = opts
+                        ? Object.values(opts).join(' / ')
+                        : variant.sku || `Option ${variant.id.slice(-4)}`;
+                      const isSelected = selectedVariant?.id === variant.id;
+                      const outOfStock = variant.stock === 0;
+
+                      return (
+                        <button
+                          key={variant.id}
+                          onClick={() => !outOfStock && setSelectedVariant(variant)}
+                          disabled={outOfStock}
+                          className={`px-4 py-2 rounded-sm border text-sm font-medium transition-all ${
+                            isSelected
+                              ? 'border-green-800 bg-green-50 text-green-900 ring-1 ring-green-800'
+                              : outOfStock
+                              ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-not-allowed line-through'
+                              : 'border-gray-200 text-gray-700 hover:border-green-700 hover:bg-green-50'
+                          }`}
+                        >
+                          {label}
+                          {outOfStock && <span className="ml-1 text-xs">(out)</span>}
+                        </button>
+                      );
+                    })}
+                </div>
+                {selectedVariant && (
+                  <p className="text-xs text-gray-500 mt-2">
+                    SKU: {selectedVariant.sku || "N/A"} &middot; {selectedVariant.stock} in stock
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Description */}
+            {product.description && (
+              <p className="text-gray-600 leading-relaxed mb-6">
+                {product.description}
+              </p>
+            )}
+
+            {/* Trust Badges */}
+            <div className="grid grid-cols-2 gap-3 mb-8">
+              <div className="flex items-center text-gray-600 bg-gray-50 p-3 rounded-sm border border-gray-100">
+                <Truck className="w-5 h-5 mr-3 text-green-700" />
+                <span className="text-sm font-medium">Fast Shipping</span>
+              </div>
+              <div className="flex items-center text-gray-600 bg-gray-50 p-3 rounded-sm border border-gray-100">
+                <ShieldCheck className="w-5 h-5 mr-3 text-emerald-500" />
+                <span className="text-sm font-medium">Buyer Protection</span>
+              </div>
+              {product.returnProfileId && (
+                <div className="flex items-center text-gray-600 bg-gray-50 p-3 rounded-sm border border-gray-100 col-span-2">
+                  <RotateCcw className="w-5 h-5 mr-3 text-blue-500" />
+                  <span className="text-sm font-medium">Returns Accepted</span>
+                </div>
+              )}
+            </div>
+
+            {/* Product identifiers */}
+            {(product.brand || product.manufacturer || product.mpn || product.upc) && (
+              <div className="mb-6 text-xs text-gray-500 space-y-1 border-t border-gray-100 pt-4">
+                {product.brand && <p><span className="font-semibold text-gray-600">Brand:</span> {product.brand}</p>}
+                {product.manufacturer && <p><span className="font-semibold text-gray-600">Manufacturer:</span> {product.manufacturer}</p>}
+                {product.mpn && <p><span className="font-semibold text-gray-600">MPN:</span> {product.mpn}</p>}
+                {product.upc && <p><span className="font-semibold text-gray-600">UPC:</span> {product.upc}</p>}
+              </div>
+            )}
+
+            {/* Safety warnings */}
+            {product.safetyWarnings && (
+              <div className="mb-6 bg-yellow-50 border border-yellow-200 rounded-sm p-3 text-xs text-yellow-800">
+                ⚠️ <strong>Safety Warning:</strong> {product.safetyWarnings}
+              </div>
+            )}
+
+            {/* CTA */}
+            <div className="mt-auto space-y-4">
+              <button
+                onClick={handleAddToCart}
+                disabled={addingToCart || displayStock === 0 || (product.hasVariants && !selectedVariant)}
+                className="w-full py-4 px-8 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-sm transition-all flex items-center justify-center disabled:opacity-50 shadow-sm hover:shadow-md"
+              >
+                {addingToCart ? (
+                  "Adding..."
+                ) : cartSuccess ? (
+                  "✓ Added to Cart!"
+                ) : displayStock === 0 ? (
+                  "Out of Stock"
+                ) : (product.hasVariants && !selectedVariant) ? (
+                  "Select an option above"
+                ) : (
+                  <>
+                    <ShoppingCart className="w-5 h-5 mr-2" /> Add to Cart
+                  </>
+                )}
+              </button>
+
+              {cartSuccess && (
+                <Link href="/cart" className="block text-center w-full py-4 px-8 bg-green-50 text-green-900 font-bold rounded-sm hover:bg-green-100 transition-colors">
+                  View Cart & Checkout →
+                </Link>
+              )}
+
+              <p className="text-center text-sm font-medium text-gray-500">
+                {displayStock > 0 ? `${displayStock} units left in stock` : 'Currently unavailable'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Reviews */}
+        <ReviewSection productId={id as string} />
+
+      </div>
+    </div>
+  );
+}
