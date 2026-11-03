@@ -350,24 +350,42 @@ export const updateProductStatus = async (req: Request, res: Response) => {
   }
 };
 
-// Seller deletes a product
+// Seller or Admin deletes / archives a product
 export const deleteProduct = async (req: Request, res: Response) => {
   try {
-    const sellerId = req.user!.userId;
-    const { id } = req.params;
+    const userId = req.user!.userId;
+    const userRole = req.user!.role;
+    const id = req.params.id as string;
 
     const existing = await prisma.product.findUnique({ where: { id } });
-    if (!existing || existing.sellerId !== sellerId) {
+    if (!existing) {
+      return res.status(404).json({ success: false, error: 'Product not found' });
+    }
+
+    if (userRole !== 'ADMIN' && existing.sellerId !== userId) {
       return res.status(403).json({ success: false, error: 'Unauthorized to delete this product' });
     }
 
-    // Usually we 'archive' instead of hard delete to preserve order history, but for MVP:
-    await prisma.product.update({
-      where: { id },
-      data: { status: 'ARCHIVED' }
-    });
+    // If product has been ordered, soft-archive it to preserve ledger and audit history
+    const orderCount = await prisma.orderItem.count({ where: { productId: id } });
+    if (orderCount > 0) {
+      await prisma.product.update({
+        where: { id },
+        data: { status: 'ARCHIVED' }
+      });
+      return res.status(200).json({ success: true, message: 'Product archived successfully' });
+    }
 
-    return res.status(200).json({ success: true, message: 'Product archived successfully' });
+    // No order history — clean up dependents and hard-delete
+    await prisma.$transaction([
+      prisma.cartItem.deleteMany({ where: { productId: id } }),
+      prisma.wishlistItem.deleteMany({ where: { productId: id } }),
+      prisma.productVariant.deleteMany({ where: { productId: id } }),
+      prisma.review.deleteMany({ where: { productId: id } }),
+      prisma.product.delete({ where: { id } })
+    ]);
+
+    return res.status(200).json({ success: true, message: 'Product deleted successfully' });
   } catch (error) {
     console.error('Error deleting product:', error);
     return res.status(500).json({ success: false, error: 'Internal server error' });

@@ -167,7 +167,7 @@ export default function EditProductPage() {
 
         if (p.attributes) setAttributesMap(p.attributes);
         if (p.images) {
-          setImages(p.images.map((img: string) => ({ url: `${process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000"}${img}`, altText: "" })));
+          setImages(p.images.map((img: string) => ({ url: `${process.env.NEXT_PUBLIC_BACKEND_URL || "https://zaarv-marketplace.onrender.com"}${img}`, altText: "" })));
         }
         if (p.variants) {
           setVariantsList(
@@ -335,7 +335,7 @@ export default function EditProductPage() {
         if (img.file) {
           payload.append("images", img.file);
         } else {
-          const clean = img.url.replace(process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000", "");
+          const clean = img.url.replace(process.env.NEXT_PUBLIC_BACKEND_URL || "https://zaarv-marketplace.onrender.com", "");
           existingMediaUrls.push(clean);
         }
       });

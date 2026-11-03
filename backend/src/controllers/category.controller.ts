@@ -65,3 +65,26 @@ export const updateCategory = async (req: Request, res: Response) => {
     return res.status(500).json({ success: false, error: 'Internal server error' });
   }
 };
+
+// Delete a category (Admin only)
+export const deleteCategory = async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id as string;
+    const productCount = await prisma.product.count({ where: { categoryId: id } });
+    if (productCount > 0) {
+      return res.status(400).json({ 
+        success: false, 
+        error: `Cannot delete category: ${productCount} product(s) are assigned to it. Please reassign or remove the products first.` 
+      });
+    }
+
+    await prisma.category.delete({
+      where: { id }
+    });
+
+    return res.status(200).json({ success: true, message: 'Category deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting category:', error);
+    return res.status(500).json({ success: false, error: 'Internal server error' });
+  }
+};

@@ -190,7 +190,7 @@ export default function StorefrontPage() {
                 <div className="relative aspect-square bg-[#f8f8f8] border border-gray-100 mb-3 rounded-sm flex items-center justify-center overflow-hidden p-2">
                   {product.images && product.images.length > 0 ? (
                     <img
-                      src={`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5000'}${product.images[0]}`}
+                      src={`${process.env.NEXT_PUBLIC_BACKEND_URL || 'https://zaarv-marketplace.onrender.com'}${product.images[0]}`}
                       alt={product.title}
                       className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
                     />

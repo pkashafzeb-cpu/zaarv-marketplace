@@ -259,7 +259,7 @@ export default function SellerProductsPage() {
               ) : (
                 filteredProducts.map((p) => {
                   const firstImg = p.images && p.images.length > 0
-                    ? `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5000'}${p.images[0]}`
+                    ? `${process.env.NEXT_PUBLIC_BACKEND_URL || 'https://zaarv-marketplace.onrender.com'}${p.images[0]}`
                     : null;
 
                   return (

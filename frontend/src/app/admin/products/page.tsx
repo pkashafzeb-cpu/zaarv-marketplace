@@ -118,7 +118,7 @@ export default function AdminProductsPage() {
   const getImageUrl = (img: string) => {
     if (!img) return null;
     if (img.startsWith('http')) return img;
-    return `http://localhost:5000${img}`;
+    return `${process.env.NEXT_PUBLIC_BACKEND_URL || 'https://zaarv-marketplace.onrender.com'}${img}`;
   };
 
   return (

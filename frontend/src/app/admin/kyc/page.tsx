@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import api from "@/lib/api";
 import { CheckCircle, XCircle, Eye, AlertCircle, X, User, Mail, Store, FileText, CreditCard, Clock, ShieldCheck, Phone, MapPin, Zap } from "lucide-react";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://zaarv-marketplace.onrender.com/api/v1';
 
 export default function AdminKYCPage() {
   const [kycRequests, setKycRequests] = useState<any[]>([]);

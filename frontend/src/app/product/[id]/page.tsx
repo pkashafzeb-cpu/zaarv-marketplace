@@ -129,7 +129,7 @@ export default function ProductDetailPage() {
     : product?.stock;
   const originalPrice = product?.originalPriceCents;
 
-  const imageBase = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5000';
+  const imageBase = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://zaarv-marketplace.onrender.com';
 
   if (loading) {
     return (

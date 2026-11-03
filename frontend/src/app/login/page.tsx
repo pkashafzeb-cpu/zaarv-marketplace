@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("Admin123!");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [slowLoad, setSlowLoad] = useState(false);
   
   const router = useRouter();
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -20,6 +21,10 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
+    setSlowLoad(false);
+
+    // Show a "server waking up" hint after 5 seconds (Render free tier cold start)
+    const slowTimer = setTimeout(() => setSlowLoad(true), 5000);
 
     try {
       const res = await api.post("/auth/login", { email, password });
@@ -32,8 +37,19 @@ export default function LoginPage() {
         else router.push("/");
       }
     } catch (err: any) {
-      setError(err.response?.data?.error || (err.message?.includes('Network Error') ? 'Network error: backend unreachable. Please ensure the backend server is running.' : 'Invalid credentials'));
+      if (err.response?.data?.error) {
+        setError(err.response.data.error);
+      } else if (err.code === 'ECONNABORTED' || err.message?.toLowerCase().includes('timeout')) {
+        setError('The server is starting up (cold start). Please wait 20–30 seconds and try again.');
+      } else if (!err.response) {
+        setError('Cannot reach the server. Check your internet connection or try again in a moment.');
+      } else {
+        setError('Login failed. Please check your credentials and try again.');
+      }
     } finally {
+      clearTimeout(slowTimer);
+      setSlowLoad(false);
+      setLoading(false);
       setLoading(false);
     }
   };
@@ -153,7 +169,7 @@ export default function LoginPage() {
               className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold rounded-sm text-white bg-green-800 hover:bg-green-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-800 disabled:opacity-70 disabled:cursor-not-allowed transition-all shadow-sm hover:shadow-md"
             >
               {loading ? (
-                "Authenticating..."
+                slowLoad ? "Server waking up, please wait…" : "Authenticating..."
               ) : (
                 <>
                   Sign in

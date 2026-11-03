@@ -18,7 +18,7 @@ router.get('/my-products', requireAuth, requireRole(['SELLER']), getSellerProduc
 router.get('/my-products/:id', requireAuth, requireRole(['SELLER']), getSellerProduct);
 router.post('/upsert', requireAuth, requireRole(['SELLER']), uploadProduct.array('images', 12), upsertProduct);
 router.patch('/:id/toggle-status', requireAuth, requireRole(['SELLER']), toggleSellerProductStatus);
-router.delete('/:id', requireAuth, requireRole(['SELLER']), deleteProduct);
+router.delete('/:id', requireAuth, requireRole(['SELLER', 'ADMIN']), deleteProduct);
 
 // Admin Routes
 router.get('/pending', requireAuth, requireRole(['ADMIN']), getPendingProducts);

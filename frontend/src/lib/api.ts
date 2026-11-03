@@ -7,6 +7,8 @@ const api = axios.create({
     'Content-Type': 'application/json',
     'bypass-tunnel-reminder': 'true',
   },
+  // Render free tier can take up to 30s on cold start — give it a chance
+  timeout: 30000,
 });
 
 // Request Interceptor: Attach JWT Token if it exists

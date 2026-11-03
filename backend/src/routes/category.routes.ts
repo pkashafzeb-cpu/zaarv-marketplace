@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getCategories, createCategory, updateCategory } from '../controllers/category.controller';
+import { getCategories, createCategory, updateCategory, deleteCategory } from '../controllers/category.controller';
 import { 
   getCategoryAttributes, 
   createCategoryAttribute, 
@@ -20,5 +20,6 @@ router.delete('/attributes/:attributeId', requireAuth, requireRole(['ADMIN']), d
 // Admin-only routes for category management
 router.post('/', requireAuth, requireRole(['ADMIN']), createCategory);
 router.put('/:id', requireAuth, requireRole(['ADMIN']), updateCategory);
+router.delete('/:id', requireAuth, requireRole(['ADMIN']), deleteCategory);
 
 export default router;

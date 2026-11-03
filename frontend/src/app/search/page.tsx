@@ -281,7 +281,7 @@ function SearchResultsContent() {
                       <div className="h-44 sm:h-48 bg-gray-100 relative overflow-hidden flex items-center justify-center">
                         {product.images?.[0] ? (
                           <img
-                            src={product.images[0]}
+                            src={product.images[0].startsWith('http') ? product.images[0] : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'https://zaarv-marketplace.onrender.com'}${product.images[0]}`}
                             alt={product.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
