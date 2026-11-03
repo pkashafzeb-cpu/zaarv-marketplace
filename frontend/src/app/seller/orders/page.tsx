@@ -20,7 +20,9 @@ export default function SellerOrdersPage() {
     try {
       const res = await api.get('/orders/seller-orders');
       if (res.data.success) {
-        setOrders(res.data.data);
+        const raw = res.data.data;
+        const list = Array.isArray(raw) ? raw : (raw?.orders || []);
+        setOrders(list);
       }
     } catch (err: any) {
       setError("Failed to load orders.");
@@ -98,13 +100,13 @@ export default function SellerOrdersPage() {
                     <Package className="w-5 h-5 text-gray-600" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-gray-900">Order #{order.id.slice(0, 8).toUpperCase()}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{new Date(order.createdAt).toLocaleDateString()} · {order.items?.length || 0} item(s)</p>
+                    <p className="text-sm font-bold text-gray-900">Order #{order.id ? order.id.slice(0, 8).toUpperCase() : 'N/A'}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">{order.createdAt ? new Date(order.createdAt).toLocaleDateString() : ''} · {(order.orderItems || order.items || []).length} item(s)</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
                   <span className="text-lg font-black text-gray-900">
-                    ${(order.sellerAmountCents / 100).toFixed(2)}
+                    ${(((order.subtotalCents || order.sellerAmountCents || 0) - (order.commissionCents || 0)) / 100).toFixed(2)}
                   </span>
                   <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${getStatusBadge(order.status)}`}>
                     {order.status}
@@ -120,16 +122,16 @@ export default function SellerOrdersPage() {
                   <div className="bg-gray-50 rounded-sm p-4">
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Customer</p>
                     <p className="text-sm font-medium text-gray-900">
-                      {order.masterOrder?.customer?.firstName} {order.masterOrder?.customer?.lastName}
+                      {order.masterOrder?.customer?.firstName || 'Customer'} {order.masterOrder?.customer?.lastName || ''}
                     </p>
-                    <p className="text-sm text-gray-500">{order.masterOrder?.customer?.email}</p>
+                    <p className="text-sm text-gray-500">{order.masterOrder?.customer?.maskedEmail || order.masterOrder?.customer?.email || '—'}</p>
                   </div>
 
                   {/* Items Table */}
                   <div>
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Order Items</p>
                     <div className="space-y-3">
-                      {order.items?.map((item: any) => (
+                      {(order.orderItems || order.items || []).map((item: any) => (
                         <div key={item.id} className="flex items-center gap-4 bg-gray-50 rounded-sm p-4">
                           <div className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
                             <Package className="w-5 h-5 text-gray-400" />
@@ -150,15 +152,15 @@ export default function SellerOrdersPage() {
                   <div className="bg-gray-50 rounded-sm p-4 text-sm space-y-2">
                     <div className="flex justify-between text-gray-600">
                       <span>Subtotal</span>
-                      <span>${((order.sellerAmountCents + (order.platformFeeCents || 0)) / 100).toFixed(2)}</span>
+                      <span>${((order.subtotalCents || order.sellerAmountCents || 0) / 100).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-red-600">
                       <span>Platform Commission</span>
-                      <span>-${((order.platformFeeCents || 0) / 100).toFixed(2)}</span>
+                      <span>-${((order.commissionCents || order.platformFeeCents || 0) / 100).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between font-bold text-gray-900 border-t border-gray-200 pt-2 text-base">
                       <span>Your Earnings</span>
-                      <span>${(order.sellerAmountCents / 100).toFixed(2)}</span>
+                      <span>${(((order.subtotalCents || order.sellerAmountCents || 0) - (order.commissionCents || order.platformFeeCents || 0)) / 100).toFixed(2)}</span>
                     </div>
                   </div>
 

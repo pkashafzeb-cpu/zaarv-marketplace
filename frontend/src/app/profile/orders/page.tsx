@@ -31,7 +31,9 @@ export default function CustomerOrdersPage() {
     try {
       const res = await api.get('/orders/my-orders');
       if (res.data.success) {
-        setOrders(res.data.data);
+        const raw = res.data.data;
+        const list = Array.isArray(raw) ? raw : (raw?.orders || []);
+        setOrders(list);
       }
     } catch (err) {
       setError("Failed to load your orders.");

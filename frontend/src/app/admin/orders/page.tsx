@@ -20,7 +20,9 @@ export default function AdminOrdersPage() {
     try {
       const res = await api.get('/orders/admin/all');
       if (res.data.success) {
-        setOrders(res.data.data);
+        const raw = res.data.data;
+        const list = Array.isArray(raw) ? raw : (raw?.orders || []);
+        setOrders(list);
       }
     } catch (err: any) {
       setError("Failed to load orders.");
@@ -60,10 +62,11 @@ export default function AdminOrdersPage() {
     return map[status] || "bg-gray-100 text-gray-800";
   };
 
-  const filteredOrders = orders.filter(o => 
-    o.id.toLowerCase().includes(search.toLowerCase()) ||
-    o.customer?.email?.toLowerCase().includes(search.toLowerCase()) ||
-    `${o.customer?.firstName} ${o.customer?.lastName}`.toLowerCase().includes(search.toLowerCase())
+  const safeOrders = Array.isArray(orders) ? orders : [];
+  const filteredOrders = safeOrders.filter(o => 
+    o?.id?.toLowerCase().includes(search.toLowerCase()) ||
+    o?.customer?.email?.toLowerCase().includes(search.toLowerCase()) ||
+    `${o?.customer?.firstName || ''} ${o?.customer?.lastName || ''}`.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
