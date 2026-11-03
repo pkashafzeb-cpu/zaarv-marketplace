@@ -5,7 +5,6 @@ const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'https://zaarv-marketplace.onrender.com/api/v1',
   headers: {
     'Content-Type': 'application/json',
-    'bypass-tunnel-reminder': 'true',
   },
   // Render free tier can take up to 30s on cold start — give it a chance
   timeout: 30000,
