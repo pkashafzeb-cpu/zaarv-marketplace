@@ -21,7 +21,7 @@ function SearchResultsContent() {
   const router = useRouter();
 
   const q = searchParams.get("q") || "";
-  const initialCategory = searchParams.get("categoryId") || "ALL";
+  const initialCategory = searchParams.get("categoryId") || searchParams.get("category") || "ALL";
 
   const [products, setProducts] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
@@ -37,13 +37,21 @@ function SearchResultsContent() {
   const [sortBy, setSortBy] = useState("newest");
   const [totalCount, setTotalCount] = useState(0);
 
+  // Keep state synchronized with URL search parameters
+  useEffect(() => {
+    const urlCategory = searchParams.get("categoryId") || searchParams.get("category") || "ALL";
+    const urlQ = searchParams.get("q") || "";
+    setSelectedCategory(urlCategory);
+    setQuery(urlQ);
+  }, [searchParams]);
+
   useEffect(() => {
     fetchCategories();
   }, []);
 
   useEffect(() => {
     fetchResults();
-  }, [searchParams, selectedCategory, inStockOnly, minRating, sortBy]);
+  }, [selectedCategory, inStockOnly, minRating, sortBy]);
 
   const fetchCategories = async () => {
     try {

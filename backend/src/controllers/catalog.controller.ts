@@ -40,9 +40,17 @@ export const advancedSearchProducts = async (req: Request, res: Response) => {
       ];
     }
 
-    // Category filter
-    if (categoryId && categoryId !== 'ALL') {
-      where.categoryId = categoryId as string;
+    // Category filter (supports either Category UUID or Category Name slug)
+    const categoryParam = ((categoryId || (req.query as any).category) as string) || '';
+    if (categoryParam && categoryParam !== 'ALL') {
+      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(categoryParam);
+      if (isUUID) {
+        where.categoryId = categoryParam;
+      } else {
+        where.category = {
+          name: { contains: categoryParam, mode: 'insensitive' }
+        };
+      }
     }
 
     // Seller filter
