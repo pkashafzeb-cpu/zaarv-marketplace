@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/lib/api";
-import { CreditCard, CheckCircle2, AlertCircle, ShieldCheck, Banknote, Truck } from "lucide-react";
+import { CreditCard, CheckCircle2, AlertCircle, ShieldCheck, Banknote, Truck, Store, Package } from "lucide-react";
 import Link from "next/link";
 
 export default function CheckoutPage() {
@@ -73,34 +73,67 @@ export default function CheckoutPage() {
   if (loading) return null;
 
   if (success) {
+    const sellerOrders = confirmedOrder?.sellerOrders || [];
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-sm shadow-lg border border-gray-100 p-10 text-center max-w-lg w-full">
-          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <CheckCircle2 className="w-10 h-10 text-green-600" />
+        <div className="bg-white rounded-sm shadow-lg border border-gray-100 p-8 max-w-lg w-full">
+          <div className="text-center mb-6">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle2 className="w-8 h-8 text-green-600" />
+            </div>
+            <h1 className="text-2xl font-extrabold text-gray-900">Order Confirmed!</h1>
+            {confirmedOrder?.id && (
+              <p className="text-xs text-gray-400 font-mono mt-1">Order #{confirmedOrder.id.slice(0, 8).toUpperCase()}</p>
+            )}
           </div>
-          <h1 className="text-3xl font-extrabold text-gray-900 mb-2">Order Confirmed!</h1>
-          
+
           {paymentMethod === "COD" ? (
-            <div className="mb-6 bg-amber-50 border border-amber-200 text-amber-900 rounded p-4 text-sm text-left space-y-1">
+            <div className="mb-5 bg-amber-50 border border-amber-200 text-amber-900 rounded-sm p-4 text-sm text-left space-y-1">
               <p className="font-semibold flex items-center">
-                <Banknote className="w-4 h-4 mr-1.5 text-amber-700" /> Cash on Delivery (COD) Selected
+                <Banknote className="w-4 h-4 mr-1.5 text-amber-700" /> Cash on Delivery Selected
               </p>
               <p className="text-amber-800 text-xs">
-                Your order is confirmed with payment status <strong>PENDING PAYMENT</strong>. Please have the exact cash amount ready for the delivery courier.
+                Your order is confirmed with status <strong>PENDING PAYMENT</strong>. Please have the exact cash amount ready for the delivery courier.
               </p>
             </div>
           ) : (
-            <p className="text-gray-500 mb-6 text-sm">
+            <p className="text-gray-500 mb-5 text-sm text-center">
               Your online payment authorization was received. Your items will be dispatched shortly.
             </p>
           )}
 
+          {/* Per-seller sub-order breakdown */}
+          {sellerOrders.length > 0 ? (
+            <div className="mb-5 space-y-3">
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Your Order — {sellerOrders.length} Seller{sellerOrders.length > 1 ? "s" : ""}</p>
+              {sellerOrders.map((so: any) => (
+                <div key={so.id} className="bg-gray-50 border border-gray-100 rounded-sm p-3">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Store className="w-3.5 h-3.5 text-green-700" />
+                    <span className="text-xs font-semibold text-gray-800">{so.seller?.store?.name || "Marketplace Seller"}</span>
+                    <span className="ml-auto text-xs font-bold text-gray-900">${((so.subtotalCents || 0) / 100).toFixed(2)}</span>
+                  </div>
+                  {so.orderItems?.map((item: any) => (
+                    <div key={item.id} className="flex items-center gap-2 text-xs text-gray-600 py-0.5">
+                      <Package className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                      <span className="flex-1 truncate">{item.product?.title || "Item"}</span>
+                      <span>×{item.quantity}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mb-5 bg-gray-50 rounded-sm p-3 text-xs text-gray-500 text-center">
+              Order total: <span className="font-bold text-gray-900">${confirmedOrder ? (confirmedOrder.totalAmountCents / 100).toFixed(2) : "—"}</span>
+            </div>
+          )}
+
           <div className="space-y-3">
-            <Link href="/profile/orders" className="block w-full py-3.5 px-6 bg-green-800 hover:bg-green-900 text-white font-bold rounded-sm transition-all shadow-sm text-sm">
+            <Link href="/profile/orders" className="block w-full py-3.5 px-6 bg-green-800 hover:bg-green-900 text-white font-bold rounded-sm transition-all shadow-sm text-sm text-center">
               View Order in Profile
             </Link>
-            <Link href="/" className="block w-full py-3 px-6 border border-gray-200 text-gray-700 hover:bg-gray-50 font-semibold rounded-sm transition-all text-sm">
+            <Link href="/" className="block w-full py-3 px-6 border border-gray-200 text-gray-700 hover:bg-gray-50 font-semibold rounded-sm transition-all text-sm text-center">
               Continue Shopping
             </Link>
           </div>

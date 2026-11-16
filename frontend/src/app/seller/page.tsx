@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import api from "@/lib/api";
-import { Package, ShoppingCart, DollarSign, TrendingUp, AlertCircle, Plus } from "lucide-react";
+import { Package, ShoppingCart, DollarSign, TrendingUp, AlertCircle, Plus, AlertTriangle, ShieldCheck, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import AnalyticsCard from "@/components/AnalyticsCard";
 
@@ -16,6 +16,9 @@ export default function SellerDashboardPage() {
     hourlyChart: [],
     metrics: {}
   });
+  const [kycStatus, setKycStatus] = useState<string | null>(null);
+  const [lowStockCount, setLowStockCount] = useState(0);
+  const [outOfStockCount, setOutOfStockCount] = useState(0);
 
   const [loading, setLoading] = useState(true);
 
@@ -24,10 +27,13 @@ export default function SellerDashboardPage() {
       try {
         const res = await api.get('/seller/dashboard');
         if (res.data.success && res.data.data) {
-          setStats(res.data.data);
+          const data = res.data.data;
+          setStats(data);
+          setKycStatus(data.kycStatus?.status || null);
+          setLowStockCount(data.lowStockProducts ?? 0);
+          setOutOfStockCount(data.outOfStockProducts ?? 0);
         }
       } catch (err: any) {
-        // Silently ignore 403 (role mismatch during navigation) 
         if (err?.response?.status !== 403) {
           console.error("Failed to load dashboard stats", err);
         }
@@ -57,6 +63,60 @@ export default function SellerDashboardPage() {
           <Plus className="w-4 h-4 mr-2" /> Add New Product
         </Link>
       </div>
+
+      {/* Alert Banners */}
+      {!loading && (
+        <div className="space-y-3">
+          {/* KYC Warning */}
+          {kycStatus && kycStatus !== 'APPROVED' && (
+            <div className={`flex items-center justify-between gap-4 p-4 rounded-sm border ${
+              kycStatus === 'REJECTED'
+                ? 'bg-red-50 border-red-200 text-red-900'
+                : kycStatus === 'PENDING'
+                ? 'bg-amber-50 border-amber-200 text-amber-900'
+                : 'bg-blue-50 border-blue-200 text-blue-900'
+            }`}>
+              <div className="flex items-center gap-3">
+                <ShieldCheck className="w-5 h-5 flex-shrink-0" />
+                <div>
+                  <p className="text-sm font-bold">
+                    {kycStatus === 'REJECTED' && 'KYC Rejected — Resubmission Required'}
+                    {kycStatus === 'PENDING' && 'KYC Under Review'}
+                    {kycStatus === 'NOT_SUBMITTED' && 'KYC Not Submitted — Required for Payouts'}
+                  </p>
+                  <p className="text-xs mt-0.5 opacity-80">
+                    {kycStatus === 'REJECTED' && 'Your documents were rejected. Please resubmit with valid documents to continue receiving payouts.'}
+                    {kycStatus === 'PENDING' && 'Your documents are being reviewed. This takes 2-3 business days.'}
+                    {kycStatus === 'NOT_SUBMITTED' && 'Complete KYC verification to receive your earnings from sales.'}
+                  </p>
+                </div>
+              </div>
+              <Link href="/seller/kyc" className="text-xs font-semibold underline flex items-center gap-1 flex-shrink-0">
+                Go to KYC <ExternalLink className="w-3 h-3" />
+              </Link>
+            </div>
+          )}
+
+          {/* Low Stock Warning */}
+          {(lowStockCount > 0 || outOfStockCount > 0) && (
+            <div className="flex items-center justify-between gap-4 p-4 rounded-sm border bg-orange-50 border-orange-200 text-orange-900">
+              <div className="flex items-center gap-3">
+                <AlertTriangle className="w-5 h-5 flex-shrink-0" />
+                <div>
+                  <p className="text-sm font-bold">Inventory Alert</p>
+                  <p className="text-xs mt-0.5 opacity-80">
+                    {outOfStockCount > 0 && `${outOfStockCount} product${outOfStockCount > 1 ? 's' : ''} out of stock. `}
+                    {lowStockCount > 0 && `${lowStockCount} product${lowStockCount > 1 ? 's' : ''} running low (≤5 units).`}
+                  </p>
+                </div>
+              </div>
+              <Link href="/seller/products" className="text-xs font-semibold underline flex items-center gap-1 flex-shrink-0">
+                Manage Inventory <ExternalLink className="w-3 h-3" />
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Modern Analytics & Real Interactive Curve */}
       <AnalyticsCard
@@ -114,8 +174,8 @@ export default function SellerDashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-sm p-5 border border-amber-200">
-          <div className="absolute top-0 left-0 w-full h-1 bg-amber-400"></div>
+        <div className="relative bg-white rounded-sm p-5 border border-amber-200">
+          <div className="absolute top-0 left-0 w-full h-1 bg-amber-400 rounded-t-sm"></div>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-amber-800">Pending Fulfillment</p>

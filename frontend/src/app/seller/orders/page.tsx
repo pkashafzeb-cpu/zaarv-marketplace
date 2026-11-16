@@ -11,6 +11,7 @@ export default function SellerOrdersPage() {
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [trackingInputs, setTrackingInputs] = useState<Record<string, { carrier: string; trackingNumber: string }>>({});
+  const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchOrders();
@@ -54,13 +55,30 @@ export default function SellerOrdersPage() {
 
   const getStatusBadge = (status: string) => {
     const styles: Record<string, string> = {
+      PENDING_PAYMENT: "bg-gray-100 text-gray-600 border-gray-200",
+      PAID: "bg-amber-100 text-amber-800 border-amber-200",
       PENDING: "bg-amber-100 text-amber-800 border-amber-200",
-      PROCESSING: "bg-green-100 text-green-900 border-green-200",
-      SHIPPED: "bg-green-100 text-green-900 border-green-200",
+      PROCESSING: "bg-blue-100 text-blue-900 border-blue-200",
+      SHIPPED: "bg-purple-100 text-purple-900 border-purple-200",
       DELIVERED: "bg-green-100 text-green-800 border-green-200",
       CANCELLED: "bg-red-100 text-red-800 border-red-200",
     };
     return styles[status] || "bg-gray-100 text-gray-800 border-gray-200";
+  };
+
+  const handleMarkProcessing = async (orderId: string) => {
+    setStatusUpdatingId(orderId);
+    try {
+      await api.patch(`/orders/seller-orders/${orderId}/status`, {
+        status: 'PROCESSING',
+        notes: 'Seller confirmed order and started processing'
+      });
+      await fetchOrders();
+    } catch (err: any) {
+      alert(err.response?.data?.error || "Failed to update status.");
+    } finally {
+      setStatusUpdatingId(null);
+    }
   };
 
   return (
@@ -163,6 +181,25 @@ export default function SellerOrdersPage() {
                       <span>${(((order.subtotalCents || order.sellerAmountCents || 0) - (order.commissionCents || order.platformFeeCents || 0)) / 100).toFixed(2)}</span>
                     </div>
                   </div>
+
+                  {/* Accept / Mark Processing — for PAID orders */}
+                  {(order.status === 'PAID' || order.status === 'PENDING_PAYMENT') && (
+                    <div className="bg-amber-50 rounded-sm p-4 border border-amber-100 flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-bold text-amber-900 flex items-center gap-1.5">
+                          <Clock className="w-4 h-4" /> New Order — Action Required
+                        </p>
+                        <p className="text-xs text-amber-700 mt-0.5">Confirm you've received this order and will start packing.</p>
+                      </div>
+                      <button
+                        onClick={() => handleMarkProcessing(order.id)}
+                        disabled={statusUpdatingId === order.id}
+                        className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-sm transition-colors disabled:opacity-50 flex-shrink-0"
+                      >
+                        {statusUpdatingId === order.id ? "Updating..." : "Accept & Process"}
+                      </button>
+                    </div>
+                  )}
 
                   {/* Add Tracking Section */}
                   {(order.status === 'PENDING' || order.status === 'PROCESSING') && (

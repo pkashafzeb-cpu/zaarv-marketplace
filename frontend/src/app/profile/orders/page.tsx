@@ -2,15 +2,102 @@
 
 import { useState, useEffect } from "react";
 import api from "@/lib/api";
-import { Package, Truck, CheckCircle2, Clock, AlertCircle, ShieldAlert, X, Send, Store, Banknote, CreditCard } from "lucide-react";
+import { Package, Truck, CheckCircle2, Clock, AlertCircle, ShieldAlert, X, Send, Store, Banknote, CreditCard, Star } from "lucide-react";
 import Link from "next/link";
+
+const IMAGE_BASE = "https://zaarv-marketplace.onrender.com";
+
+// 4-step shipment milestone stepper
+const MILESTONES = ["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"] as const;
+type Milestone = typeof MILESTONES[number];
+
+const milestoneLabel: Record<Milestone, string> = {
+  CONFIRMED: "Confirmed",
+  PROCESSING: "Packing",
+  SHIPPED: "In Transit",
+  DELIVERED: "Delivered",
+};
+
+function ShipmentStepper({ status }: { status: string }) {
+  const statusToIdx: Record<string, number> = {
+    PENDING_PAYMENT: 0,
+    PAID: 0,
+    PROCESSING: 1,
+    SHIPPED: 2,
+    DELIVERED: 3,
+    CANCELLED: -1,
+  };
+  const activeIdx = statusToIdx[status] ?? 0;
+
+  if (status === "CANCELLED") {
+    return (
+      <div className="flex items-center gap-2 text-xs text-red-600 bg-red-50 px-3 py-2 rounded-sm border border-red-100">
+        <AlertCircle className="w-3.5 h-3.5" /> Sub-order cancelled
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-0 mt-3 mb-1">
+      {MILESTONES.map((m, i) => {
+        const done = i < activeIdx;
+        const active = i === activeIdx;
+        return (
+          <div key={m} className="flex items-center flex-1 min-w-0">
+            <div className="flex flex-col items-center flex-shrink-0">
+              <div
+                className={`w-6 h-6 rounded-full flex items-center justify-center border-2 transition-all ${
+                  done
+                    ? "bg-green-700 border-green-700"
+                    : active
+                    ? "bg-white border-green-700"
+                    : "bg-white border-gray-200"
+                }`}
+              >
+                {done ? (
+                  <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                ) : (
+                  <div
+                    className={`w-2 h-2 rounded-full ${active ? "bg-green-700" : "bg-gray-200"}`}
+                  />
+                )}
+              </div>
+              <span
+                className={`text-[10px] mt-1 font-semibold text-center leading-tight ${
+                  done || active ? "text-green-800" : "text-gray-400"
+                }`}
+              >
+                {milestoneLabel[m]}
+              </span>
+            </div>
+            {i < MILESTONES.length - 1 && (
+              <div
+                className={`h-0.5 flex-1 mx-1 mt-[-12px] transition-all ${
+                  i < activeIdx ? "bg-green-700" : "bg-gray-200"
+                }`}
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+type FilterTab = "ALL" | "IN_TRANSIT" | "DELIVERED" | "CANCELLED";
+const FILTER_TABS: { key: FilterTab; label: string }[] = [
+  { key: "ALL", label: "All Orders" },
+  { key: "IN_TRANSIT", label: "In Transit" },
+  { key: "DELIVERED", label: "Delivered" },
+  { key: "CANCELLED", label: "Cancelled" },
+];
 
 export default function CustomerOrdersPage() {
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [activeFilter, setActiveFilter] = useState<FilterTab>("ALL");
 
-  // Dispute modal state
   const [disputeModal, setDisputeModal] = useState<{
     isOpen: boolean;
     sellerOrderId: string;
@@ -44,7 +131,6 @@ export default function CustomerOrdersPage() {
 
   const handleCancelOrder = async (orderId: string) => {
     if (!confirm("Are you sure you want to cancel this order? This cannot be undone and your payment will be refunded.")) return;
-    
     try {
       const res = await api.post(`/orders/my-orders/${orderId}/cancel`);
       if (res.data.success) {
@@ -57,12 +143,7 @@ export default function CustomerOrdersPage() {
   };
 
   const handleOpenDispute = (sellerOrderId: string, productTitle: string, sellerName: string) => {
-    setDisputeModal({
-      isOpen: true,
-      sellerOrderId,
-      productTitle,
-      sellerName
-    });
+    setDisputeModal({ isOpen: true, sellerOrderId, productTitle, sellerName });
     setDisputeReason("Damaged or Broken Item");
     setDisputeNotes("");
     setDisputeEvidence("");
@@ -71,16 +152,14 @@ export default function CustomerOrdersPage() {
   const handleSubmitDispute = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!disputeModal) return;
-
     setDisputeSubmitting(true);
     try {
       const fullReason = `${disputeReason}: ${disputeNotes}`;
       const res = await api.post('/disputes', {
         sellerOrderId: disputeModal.sellerOrderId,
         reason: fullReason,
-        evidenceUrl: disputeEvidence || undefined
+        evidenceUrl: disputeEvidence || undefined,
       });
-
       if (res.data.success) {
         alert("Dispute & return request opened successfully! The admin and seller have been alerted.");
         setDisputeModal(null);
@@ -103,6 +182,14 @@ export default function CustomerOrdersPage() {
     }
   };
 
+  const filteredOrders = orders.filter((order) => {
+    if (activeFilter === "ALL") return true;
+    if (activeFilter === "IN_TRANSIT") return ["PAID", "PROCESSING", "SHIPPED"].includes(order.paymentStatus);
+    if (activeFilter === "DELIVERED") return order.paymentStatus === "DELIVERED";
+    if (activeFilter === "CANCELLED") return order.paymentStatus === "CANCELLED";
+    return true;
+  });
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -114,7 +201,7 @@ export default function CustomerOrdersPage() {
   return (
     <div className="min-h-screen bg-gray-50 py-12">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Your Orders</h1>
             <p className="text-sm text-gray-500 mt-1">Track packages, manage deliveries, or open returns and disputes.</p>
@@ -124,21 +211,44 @@ export default function CustomerOrdersPage() {
           </Link>
         </div>
 
+        {/* Filter Tabs */}
+        <div className="flex gap-1 bg-white border border-gray-100 rounded-sm p-1 mb-6 shadow-sm w-fit">
+          {FILTER_TABS.map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveFilter(tab.key)}
+              className={`px-4 py-1.5 text-xs font-semibold rounded-sm transition-all ${
+                activeFilter === tab.key
+                  ? "bg-green-800 text-white shadow-sm"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
         {error && (
           <div className="bg-red-50 text-red-600 p-4 rounded-sm flex items-center mb-6">
             <AlertCircle className="w-5 h-5 mr-2" /> {error}
           </div>
         )}
 
-        {orders.length === 0 ? (
+        {filteredOrders.length === 0 ? (
           <div className="bg-white rounded-sm border border-gray-100 shadow-sm p-16 text-center">
             <Package className="w-16 h-16 text-gray-200 mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-gray-900 mb-2">No orders yet</h2>
-            <p className="text-gray-500">You haven't placed any orders. Start browsing our catalog!</p>
+            <h2 className="text-xl font-bold text-gray-900 mb-2">
+              {orders.length === 0 ? "No orders yet" : "No orders in this category"}
+            </h2>
+            <p className="text-gray-500">
+              {orders.length === 0
+                ? "You haven't placed any orders. Start browsing our catalog!"
+                : "Try a different filter tab above."}
+            </p>
           </div>
         ) : (
           <div className="space-y-6">
-            {orders.map((order) => (
+            {filteredOrders.map((order) => (
               <div key={order.id} className="bg-white rounded-sm border border-gray-100 shadow-sm overflow-hidden">
                 {/* Header */}
                 <div className="px-6 py-4 bg-gray-50/70 border-b border-gray-100 flex flex-wrap items-center justify-between gap-4">
@@ -172,7 +282,7 @@ export default function CustomerOrdersPage() {
                     <div className="flex items-center gap-3">
                       {getStatusIcon(order.paymentStatus)}
                       <div>
-                        <h3 className="text-base font-bold text-gray-900">{order.paymentStatus.replace('_', ' ')}</h3>
+                        <h3 className="text-base font-bold text-gray-900">{order.paymentStatus.replace(/_/g, ' ')}</h3>
                         <p className="text-xs text-gray-500">
                           {order.paymentStatus === 'PENDING_PAYMENT' && "Awaiting payment settlement (COD will be paid on delivery)."}
                           {order.paymentStatus === 'PAID' && "Payment confirmed. Items being prepared."}
@@ -193,18 +303,18 @@ export default function CustomerOrdersPage() {
                     )}
                   </div>
 
-                  {/* Seller-Specific Sub-Orders */}
+                  {/* Seller Sub-Orders */}
                   <div className="space-y-6">
                     {order.sellerOrders?.map((sellerOrder: any) => (
                       <div key={sellerOrder.id} className="border border-gray-100 rounded-sm p-4 bg-gray-50/30">
-                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-gray-100 text-xs">
+                        {/* Sub-order header */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-gray-100 text-xs">
                           <span className="font-semibold text-gray-700 flex items-center">
                             <Store className="w-3.5 h-3.5 mr-1 text-green-700" />
-                            Store: {sellerOrder.seller?.store?.name || "Marketplace Seller"}
+                            {sellerOrder.seller?.store?.name || "Marketplace Seller"}
                           </span>
                           <div className="flex items-center gap-2">
-                            <span className="text-gray-400 font-mono">Sub-Order: #{sellerOrder.id.slice(0, 6)}</span>
-                            {/* Dispute / Issue Button */}
+                            <span className="text-gray-400 font-mono">#{sellerOrder.id.slice(0, 6)}</span>
                             <button
                               onClick={() => handleOpenDispute(
                                 sellerOrder.id,
@@ -214,38 +324,75 @@ export default function CustomerOrdersPage() {
                               className="inline-flex items-center text-xs font-medium text-amber-700 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-sm border border-amber-200 transition-colors"
                             >
                               <ShieldAlert className="w-3 h-3 mr-1" />
-                              Report Issue / Return
+                              Report Issue
                             </button>
                           </div>
                         </div>
 
+                        {/* 4-Step Shipment Stepper */}
+                        <ShipmentStepper status={sellerOrder.status || "PAID"} />
+
                         {/* Order Items */}
-                        <div className="space-y-3">
-                          {sellerOrder.orderItems?.map((item: any) => (
-                            <div key={item.id} className="flex items-center gap-4 bg-white p-2.5 rounded-sm border border-gray-100">
-                              <div className="w-12 h-12 bg-gray-100 rounded-sm flex items-center justify-center flex-shrink-0">
-                                <Package className="w-5 h-5 text-gray-400" />
+                        <div className="space-y-3 mt-4">
+                          {sellerOrder.orderItems?.map((item: any) => {
+                            const imgSrc = item.product?.images?.[0]
+                              ? `${IMAGE_BASE}${item.product.images[0]}`
+                              : null;
+                            return (
+                              <div key={item.id} className="flex items-center gap-4 bg-white p-2.5 rounded-sm border border-gray-100">
+                                <div className="w-12 h-12 bg-gray-100 rounded-sm flex items-center justify-center flex-shrink-0 overflow-hidden">
+                                  {imgSrc ? (
+                                    <img
+                                      src={imgSrc}
+                                      alt={item.product?.title || "Product"}
+                                      className="w-full h-full object-cover"
+                                      onError={(e) => {
+                                        (e.currentTarget as HTMLImageElement).style.display = "none";
+                                      }}
+                                    />
+                                  ) : (
+                                    <Package className="w-5 h-5 text-gray-400" />
+                                  )}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <h4 className="text-sm font-semibold text-gray-900 truncate">
+                                    {item.product?.title || "Product"}
+                                  </h4>
+                                  <p className="text-xs text-gray-400">Qty: {item.quantity}</p>
+                                </div>
+                                <div className="text-sm font-bold text-gray-900">
+                                  ${((item.priceAtPurchase * item.quantity) / 100).toFixed(2)}
+                                </div>
                               </div>
-                              <div className="flex-1 min-w-0">
-                                <h4 className="text-sm font-semibold text-gray-900 truncate">
-                                  {item.product?.title || "Product"}
-                                </h4>
-                                <p className="text-xs text-gray-400">Quantity: {item.quantity}</p>
-                              </div>
-                              <div className="text-sm font-bold text-gray-900">
-                                ${((item.priceAtPurchase * item.quantity) / 100).toFixed(2)}
-                              </div>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
 
-                        {/* Tracking info if any */}
+                        {/* Tracking info */}
                         {sellerOrder.shipments && sellerOrder.shipments.length > 0 && (
-                          <div className="mt-3 pt-2 text-xs text-purple-700 flex items-center gap-1.5">
+                          <div className="mt-3 pt-2 text-xs text-purple-700 flex flex-wrap items-center gap-1.5">
                             <Truck className="w-3.5 h-3.5" />
                             <span>Carrier: <strong>{sellerOrder.shipments[0].carrier || 'Standard'}</strong></span>
                             <span>• Tracking: <strong className="font-mono">{sellerOrder.shipments[0].trackingNumber || 'Pending'}</strong></span>
                             <span>• Status: <strong>{sellerOrder.shipments[0].status}</strong></span>
+                          </div>
+                        )}
+
+                        {/* Leave a Review — only on DELIVERED sub-orders */}
+                        {sellerOrder.status === 'DELIVERED' && sellerOrder.orderItems?.length > 0 && (
+                          <div className="mt-3 pt-3 border-t border-gray-100 flex flex-wrap gap-2">
+                            {sellerOrder.orderItems.map((item: any) =>
+                              item.product?.id ? (
+                                <Link
+                                  key={item.id}
+                                  href={`/product/${item.product.id}#reviews`}
+                                  className="inline-flex items-center text-xs font-semibold text-green-800 hover:text-green-900 bg-green-50 hover:bg-green-100 px-3 py-1.5 rounded-sm border border-green-200 transition-colors"
+                                >
+                                  <Star className="w-3 h-3 mr-1 fill-green-700 text-green-700" />
+                                  Review: {item.product.title?.slice(0, 22)}{(item.product.title?.length || 0) > 22 ? "…" : ""}
+                                </Link>
+                              ) : null
+                            )}
                           </div>
                         )}
                       </div>
@@ -260,7 +407,7 @@ export default function CustomerOrdersPage() {
         {/* Dispute Modal */}
         {disputeModal && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-sm shadow-xl max-w-lg w-full overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="bg-white rounded-sm shadow-xl max-w-lg w-full overflow-hidden">
               <div className="px-6 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <ShieldAlert className="w-5 h-5 text-amber-700" />

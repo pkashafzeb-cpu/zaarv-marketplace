@@ -131,6 +131,14 @@ export default function ProductDetailPage() {
 
   const imageBase = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://zaarv-marketplace.onrender.com';
 
+  const getDeliveryETA = () => {
+    const now = new Date();
+    const minDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const maxDate = new Date(now.getTime() + 12 * 24 * 60 * 60 * 1000);
+    const opts: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' };
+    return `${minDate.toLocaleDateString('en-US', opts)} – ${maxDate.toLocaleDateString('en-US', opts)}`;
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -168,6 +176,9 @@ export default function ProductDetailPage() {
                 <img
                   src={`${imageBase}${product.images[activeImageIndex] || product.images[0]}`}
                   alt={product.title}
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=70";
+                  }}
                   className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               ) : (
@@ -339,6 +350,35 @@ export default function ProductDetailPage() {
                 {product.description}
               </p>
             )}
+
+            {/* Cross-Border Pakistan-to-US / Global Logistics & Delivery ETA Card */}
+            <div className="bg-gray-50/80 border border-gray-200 rounded-sm p-4 mb-6 space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-full bg-green-100 text-green-800 flex items-center justify-center shrink-0 mt-0.5">
+                  <Truck className="w-4 h-4" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <p className="text-xs font-bold text-gray-900">Estimated Delivery: {getDeliveryETA()}</p>
+                    <span className="text-[10px] font-bold text-green-800 bg-green-100/60 px-2 py-0.5 rounded">Free Tracked</span>
+                  </div>
+                  <p className="text-[11px] text-gray-500 mt-0.5">
+                    Ships directly from artisan workshop in Pakistan via Tracked International Priority (7–12 business days).
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-gray-200/60 text-[11px]">
+                <div className="flex items-center gap-1.5 text-gray-600">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Escrow Hold: Seller paid on delivery</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-gray-600">
+                  <RotateCcw className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <span>14-day dispute & return window</span>
+                </div>
+              </div>
+            </div>
 
             {/* Trust Badges */}
             <div className="grid grid-cols-2 gap-3 mb-8">

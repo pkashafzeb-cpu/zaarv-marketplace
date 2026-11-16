@@ -195,10 +195,25 @@ export const checkout = async (req: Request, res: Response) => {
       return masterOrder;
     });
 
+    // Retrieve master order with seller orders for confirmation display
+    const masterOrderWithDetails = await prisma.masterOrder.findUnique({
+      where: { id: result.id },
+      include: {
+        sellerOrders: {
+          include: {
+            seller: { select: { store: { select: { name: true } } } },
+            orderItems: {
+              include: { product: { select: { id: true, title: true } } }
+            }
+          }
+        }
+      }
+    });
+
     return res.status(201).json({
       success: true,
       data: {
-        masterOrder: result,
+        masterOrder: masterOrderWithDetails,
         paymentSession: {
           sessionId: paymentSession.sessionId,
           checkoutUrl: paymentSession.checkoutUrl,

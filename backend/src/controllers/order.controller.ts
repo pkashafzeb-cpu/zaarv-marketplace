@@ -9,11 +9,11 @@ const prisma = new PrismaClient();
 // Or CANCELLED from non-terminal states
 const ALLOWED_SELLER_STATUS_TRANSITIONS: Record<string, string[]> = {
   PAID: ['PROCESSING', 'CANCELLED'],
+  PENDING_PAYMENT: ['PROCESSING', 'CANCELLED'],
   PROCESSING: ['SHIPPED', 'CANCELLED'],
   SHIPPED: ['DELIVERED'],
   DELIVERED: [],
-  CANCELLED: [],
-  PENDING_PAYMENT: ['CANCELLED']
+  CANCELLED: []
 };
 
 // ==========================================
