@@ -43,7 +43,7 @@ app.use('/uploads/products', express.static(path.join(__dirname, '../storage/pro
 
 // Health check endpoint
 app.get('/health', (req: Request, res: Response) => {
-  res.status(200).json({ status: 'ok', message: 'ZAARV V1 API is running' });
+  res.status(200).json({ status: 'ok', message: 'ZAARVE V1 API is running' });
 });
 
 import authRoutes from './routes/auth.routes';

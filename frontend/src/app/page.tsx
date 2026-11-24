@@ -121,7 +121,7 @@ export default function StorefrontPage() {
             <Link href="/info?tab=contact" className="hover:underline hidden md:inline text-gray-600">Help & Support</Link>
           </div>
           <div className="flex items-center space-x-4">
-            <Link href="/seller" className="hover:underline font-semibold text-green-900">Sell on ZAARV</Link>
+            <Link href="/seller" className="hover:underline font-semibold text-green-900">Sell on ZAARVE</Link>
             <Link href={user?.role === 'ADMIN' ? '/admin' : user?.role === 'SELLER' ? '/seller' : '/profile'} className="hover:underline text-gray-700">
               My Account
             </Link>
@@ -143,7 +143,7 @@ export default function StorefrontPage() {
           {/* Logo & Mobile Nav */}
           <div className="w-full md:w-auto flex items-center justify-between">
             <Link href="/" className="text-2xl md:text-3xl font-black tracking-tighter text-green-800 shrink-0">
-              ZAARV.
+              ZAARVE.
             </Link>
             
             <div className="flex items-center gap-3 md:hidden">
@@ -432,10 +432,10 @@ export default function StorefrontPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
             {/* Column 1: Buy */}
             <div>
-              <h4 className="text-gray-900 font-bold text-xs uppercase tracking-wider mb-3">Buy on ZAARV</h4>
+              <h4 className="text-gray-900 font-bold text-xs uppercase tracking-wider mb-3">Buy on ZAARVE</h4>
               <ul className="space-y-2 text-gray-600">
                 <li><Link href="/register" className="hover:text-green-800 hover:underline">Customer Registration</Link></li>
-                <li><Link href="/info?tab=guarantee" className="hover:text-green-800 hover:underline font-medium text-green-900">ZAARV Money Back Guarantee</Link></li>
+                <li><Link href="/info?tab=guarantee" className="hover:text-green-800 hover:underline font-medium text-green-900">ZAARVE Money Back Guarantee</Link></li>
                 <li><Link href="/info?tab=overview" className="hover:text-green-800 hover:underline">Bidding & buying help</Link></li>
                 <li><Link href="/search" className="hover:text-green-800 hover:underline">Browse All Categories</Link></li>
               </ul>
@@ -443,7 +443,7 @@ export default function StorefrontPage() {
 
             {/* Column 2: Sell */}
             <div>
-              <h4 className="text-gray-900 font-bold text-xs uppercase tracking-wider mb-3">Sell on ZAARV</h4>
+              <h4 className="text-gray-900 font-bold text-xs uppercase tracking-wider mb-3">Sell on ZAARVE</h4>
               <ul className="space-y-2 text-gray-600">
                 <li><Link href="/seller" className="hover:text-green-800 hover:underline">Seller Dashboard</Link></li>
                 <li><Link href="/seller/kyc" className="hover:text-green-800 hover:underline">Merchant KYC Verification</Link></li>
@@ -477,7 +477,7 @@ export default function StorefrontPage() {
           {/* Legal / Bottom Strip */}
           <div className="pt-6 border-t border-gray-200 text-gray-500 flex flex-col md:flex-row items-center justify-between gap-4">
             <div>
-              &copy; {new Date().getFullYear()} ZAARV Marketplace Inc. English Edition. All rights reserved.
+              &copy; {new Date().getFullYear()} ZAARVE Marketplace Inc. English Edition. All rights reserved.
             </div>
             <div className="flex flex-wrap items-center justify-center gap-4 text-[11px]">
               <Link href="/info?tab=terms" className="hover:underline">User Agreement</Link>

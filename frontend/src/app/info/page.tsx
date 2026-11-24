@@ -65,7 +65,7 @@ function InfoContent() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/" className="text-2xl font-black text-green-800 tracking-tighter">
-              ZAARV
+              ZAARVE
             </Link>
             <span className="text-xs text-gray-400 border-l border-gray-200 pl-3 font-medium hidden sm:inline">
               Policy & Trust Center
@@ -84,7 +84,7 @@ function InfoContent() {
             Trust, Safety & Governance
           </span>
           <h1 className="text-2xl sm:text-4xl font-extrabold mt-3 tracking-tight">
-            ZAARV Legal, Help & Policy Center
+            ZAARVE Legal, Help & Policy Center
           </h1>
           <p className="text-green-100 text-sm sm:text-base mt-2 max-w-2xl">
             Everything you need to know about secure multi-vendor transactions, buyer protection, international shipping, escrow settlement, and privacy standards.
@@ -129,9 +129,9 @@ function InfoContent() {
             {activeTab === "overview" && (
               <div className="space-y-8 animate-in fade-in duration-300">
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">Welcome to the ZAARV Trust Center</h2>
+                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">Welcome to the ZAARVE Trust Center</h2>
                   <p className="text-sm text-gray-600 leading-relaxed">
-                    ZAARV connects global buyers with independent, verified Pakistani sellers and artisans. We enforce escrow-protected transactions, multi-vendor order integrity, and automated platform governance to ensure every purchase is dependable and transparent.
+                    ZAARVE connects global buyers with independent, verified Pakistani sellers and artisans. We enforce escrow-protected transactions, multi-vendor order integrity, and automated platform governance to ensure every purchase is dependable and transparent.
                   </p>
                 </div>
 
@@ -196,12 +196,12 @@ function InfoContent() {
               <div className="space-y-6 animate-in fade-in duration-300">
                 <div className="border-b border-gray-100 pb-4">
                   <span className="text-[11px] font-bold text-green-800 uppercase tracking-wider">Buyer Protection</span>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">ZAARV Money Back Guarantee</h2>
+                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">ZAARVE Money Back Guarantee</h2>
                 </div>
 
                 <div className="prose prose-sm text-gray-600 max-w-none space-y-4 text-xs sm:text-sm leading-relaxed">
                   <p>
-                    The <strong>ZAARV Money Back Guarantee</strong> covers virtually all items purchased on the marketplace. When you purchase from an independent seller on ZAARV, your transaction is protected by our automated platform escrow.
+                    The <strong>ZAARVE Money Back Guarantee</strong> covers virtually all items purchased on the marketplace. When you purchase from an independent seller on ZAARVE, your transaction is protected by our automated platform escrow.
                   </p>
 
                   <h3 className="text-base font-bold text-gray-900 pt-2">1. What is Covered?</h3>
@@ -218,7 +218,7 @@ function InfoContent() {
 
                   <h3 className="text-base font-bold text-gray-900 pt-2">3. Claim Resolution Timeline</h3>
                   <p>
-                    Buyers have up to 14 days post-delivery to open a return or dispute request via their <Link href="/profile/orders" className="text-green-800 font-semibold underline">My Orders</Link> dashboard. Sellers are provided 48 business hours to respond. If unresolved, ZAARV Admin arbitration steps in to issue an instant full or partial refund.
+                    Buyers have up to 14 days post-delivery to open a return or dispute request via their <Link href="/profile/orders" className="text-green-800 font-semibold underline">My Orders</Link> dashboard. Sellers are provided 48 business hours to respond. If unresolved, ZAARVE Admin arbitration steps in to issue an instant full or partial refund.
                   </p>
                 </div>
               </div>
@@ -234,12 +234,12 @@ function InfoContent() {
 
                 <div className="prose prose-sm text-gray-600 max-w-none space-y-4 text-xs sm:text-sm leading-relaxed">
                   <p>
-                    Welcome to ZAARV. By registering, browsing, listing, or purchasing on this platform, you agree to these terms between yourself and ZAARV Marketplace Inc.
+                    Welcome to ZAARVE. By registering, browsing, listing, or purchasing on this platform, you agree to these terms between yourself and ZAARVE Marketplace Inc.
                   </p>
 
-                  <h3 className="text-base font-bold text-gray-900 pt-2">1. The Role of ZAARV</h3>
+                  <h3 className="text-base font-bold text-gray-900 pt-2">1. The Role of ZAARVE</h3>
                   <p>
-                    ZAARV operates a multi-vendor marketplace technology platform. Sellers maintain independent commercial ownership over their listings, prices, fulfillment profiles, and customer communication. ZAARV acts as the platform orchestrator, escrow holder, and dispute arbitrator.
+                    ZAARVE operates a multi-vendor marketplace technology platform. Sellers maintain independent commercial ownership over their listings, prices, fulfillment profiles, and customer communication. ZAARVE acts as the platform orchestrator, escrow holder, and dispute arbitrator.
                   </p>
 
                   <h3 className="text-base font-bold text-gray-900 pt-2">2. Account Integrity & Security</h3>
@@ -270,17 +270,17 @@ function InfoContent() {
 
                 <div className="prose prose-sm text-gray-600 max-w-none space-y-4 text-xs sm:text-sm leading-relaxed">
                   <p>
-                    ZAARV is committed to safeguarding personal and transactional privacy for all users.
+                    ZAARVE is committed to safeguarding personal and transactional privacy for all users.
                   </p>
 
                   <h3 className="text-base font-bold text-gray-900 pt-2">1. Seller Identity & KYC Documents</h3>
                   <p>
-                    Under Pakistan and international financial compliance regulations, sellers must submit verifiable National Identity (CNIC / Passport) and bank statement documentation. <strong>These files are never publicly hosted.</strong> They are held in isolated, private, access-controlled storage accessible strictly by authorized ZAARV compliance auditors.
+                    Under Pakistan and international financial compliance regulations, sellers must submit verifiable National Identity (CNIC / Passport) and bank statement documentation. <strong>These files are never publicly hosted.</strong> They are held in isolated, private, access-controlled storage accessible strictly by authorized ZAARVE compliance auditors.
                   </p>
 
                   <h3 className="text-base font-bold text-gray-900 pt-2">2. Payment Card Security</h3>
                   <p>
-                    ZAARV <strong>never</strong> receives, processes, or stores raw payment card numbers or CVV codes. All payments are tokenized and processed via certified PCI-DSS compliant payment gateways.
+                    ZAARVE <strong>never</strong> receives, processes, or stores raw payment card numbers or CVV codes. All payments are tokenized and processed via certified PCI-DSS compliant payment gateways.
                   </p>
 
                   <h3 className="text-base font-bold text-gray-900 pt-2">3. Zero Data Monetization</h3>
@@ -301,7 +301,7 @@ function InfoContent() {
 
                 <div className="prose prose-sm text-gray-600 max-w-none space-y-4 text-xs sm:text-sm leading-relaxed">
                   <p>
-                    ZAARV powers cross-border e-commerce connecting manufacturing hubs and craft artisans in Pakistan directly with buyers across the United States, United Kingdom, and globally.
+                    ZAARVE powers cross-border e-commerce connecting manufacturing hubs and craft artisans in Pakistan directly with buyers across the United States, United Kingdom, and globally.
                   </p>
 
                   <div className="bg-gray-50 border border-gray-200 rounded-sm p-4 my-3">
@@ -364,7 +364,7 @@ function InfoContent() {
                     <div className="border border-gray-100 p-3.5 rounded bg-gray-50">
                       <span className="text-xs font-bold text-green-800">Step 3: Admin Arbitration</span>
                       <p className="text-xs text-gray-600 mt-0.5">
-                        If no agreement is reached, the dispute escalates to ZAARV Support. Admin review is final and refund is automatically credited back to your original payment method.
+                        If no agreement is reached, the dispute escalates to ZAARVE Support. Admin review is final and refund is automatically credited back to your original payment method.
                       </p>
                     </div>
                   </div>
@@ -382,7 +382,7 @@ function InfoContent() {
 
                 <div className="prose prose-sm text-gray-600 max-w-none space-y-4 text-xs sm:text-sm leading-relaxed">
                   <p>
-                    Selling on ZAARV allows independent merchants to build direct global export relationships.
+                    Selling on ZAARVE allows independent merchants to build direct global export relationships.
                   </p>
 
                   <h3 className="text-base font-bold text-gray-900 pt-2">1. Onboarding Requirements</h3>
@@ -392,7 +392,7 @@ function InfoContent() {
 
                   <h3 className="text-base font-bold text-gray-900 pt-2">2. Fee Schedule & Ledger Accounting</h3>
                   <p>
-                    ZAARV charges a transparent platform commission (typically 5% – 10% configurable by administration) and a nominal per-order handling fee. Commissions are deducted automatically at time of order creation and recorded transparently in the <Link href="/seller/ledger" className="text-green-800 font-semibold underline">Seller Ledger</Link>.
+                    ZAARVE charges a transparent platform commission (typically 5% – 10% configurable by administration) and a nominal per-order handling fee. Commissions are deducted automatically at time of order creation and recorded transparently in the <Link href="/seller/ledger" className="text-green-800 font-semibold underline">Seller Ledger</Link>.
                   </p>
 
                   <h3 className="text-base font-bold text-gray-900 pt-2">3. Payout Cycles</h3>
@@ -408,7 +408,7 @@ function InfoContent() {
               <div className="space-y-6 animate-in fade-in duration-300">
                 <div className="border-b border-gray-100 pb-4">
                   <span className="text-[11px] font-bold text-green-800 uppercase tracking-wider">Support Center</span>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">Contact ZAARV Support & Escalations</h2>
+                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">Contact ZAARVE Support & Escalations</h2>
                 </div>
 
                 <div className="space-y-4 text-xs sm:text-sm text-gray-600 leading-relaxed">
@@ -420,13 +420,13 @@ function InfoContent() {
                     <div className="p-4 border border-gray-200 rounded-sm">
                       <h4 className="font-bold text-gray-900 text-sm mb-1">Customer & Buyer Support</h4>
                       <p className="text-xs text-gray-500 mb-2">Order tracking, return assistance, guarantee claims</p>
-                      <span className="text-xs font-semibold text-green-800">support@zaarv.com</span>
+                      <span className="text-xs font-semibold text-green-800">support@zaarve.com</span>
                     </div>
 
                     <div className="p-4 border border-gray-200 rounded-sm">
                       <h4 className="font-bold text-gray-900 text-sm mb-1">Seller & Merchant Desk</h4>
                       <p className="text-xs text-gray-500 mb-2">KYC verification, payout issues, store setup</p>
-                      <span className="text-xs font-semibold text-green-800">merchants@zaarv.com</span>
+                      <span className="text-xs font-semibold text-green-800">merchants@zaarve.com</span>
                     </div>
                   </div>
 
@@ -442,7 +442,7 @@ function InfoContent() {
 
       {/* Footer */}
       <footer className="border-t border-gray-200 bg-white py-6 text-center text-xs text-gray-500">
-        &copy; {new Date().getFullYear()} ZAARV Marketplace Inc. All rights reserved. English Edition.
+        &copy; {new Date().getFullYear()} ZAARVE Marketplace Inc. All rights reserved. English Edition.
       </footer>
     </div>
   );

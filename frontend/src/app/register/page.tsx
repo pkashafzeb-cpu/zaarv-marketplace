@@ -58,7 +58,7 @@ export default function RegisterPage() {
             <ShoppingBag className="h-12 w-12 text-green-600" />
           </div>
           <h1 className="text-5xl font-extrabold text-white tracking-tight mb-4">
-            Join <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-green-300">ZAARV</span> Today
+            Join <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-green-300">ZAARVE</span> Today
           </h1>
           <p className="text-lg text-gray-300 max-w-md mt-4">
             Create an account to shop unique products, or register as a Seller to launch your own store on our global marketplace.
@@ -72,7 +72,7 @@ export default function RegisterPage() {
           <div>
             <div className="flex items-center gap-2 lg:hidden mb-8 text-2xl font-bold tracking-tight text-gray-900">
               <ShoppingBag className="h-8 w-8 text-green-800" />
-              ZAARV
+              ZAARVE
             </div>
             <h2 className="text-3xl font-bold tracking-tight text-gray-900">
               Create your account

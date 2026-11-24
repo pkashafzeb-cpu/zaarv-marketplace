@@ -137,7 +137,7 @@ export default function AdminDashboardPage() {
             <ShoppingBag className="w-32 h-32" />
           </div>
           <div className="relative z-10">
-            <h2 className="text-lg font-bold mb-2">ZAARV v1.0</h2>
+            <h2 className="text-lg font-bold mb-2">ZAARVE v1.0</h2>
             <p className="text-gray-400 text-sm mb-6">
               The platform is running smoothly. Use the navigation to manage sellers and platform settings.
             </p>

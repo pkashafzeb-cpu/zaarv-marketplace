@@ -906,7 +906,7 @@ export default function AddProductPage() {
                       type="text"
                       value={formData.sku}
                       onChange={(e) => handleInputChange("sku", e.target.value)}
-                      placeholder="e.g. ZAARV-INV-001"
+                      placeholder="e.g. ZAARVE-INV-001"
                       className="w-full py-2 px-3 border border-gray-200 rounded text-xs font-mono"
                     />
                   </div>

@@ -71,7 +71,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <ShoppingBag className="h-5 w-5 text-white" />
             </div>
             <span className="text-xl font-bold tracking-tight text-gray-900">
-              ZAARV<span className="text-green-800">.</span>
+              ZAARVE<span className="text-green-800">.</span>
             </span>
           </Link>
           <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-gray-400 hover:text-gray-600">

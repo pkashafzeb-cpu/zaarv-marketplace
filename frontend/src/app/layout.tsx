@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ZAARV | Multi-Vendor Marketplace",
+  title: "ZAARVE | Multi-Vendor Marketplace",
   description: "The ultimate multi-seller e-commerce platform.",
 };
 

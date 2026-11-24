@@ -121,7 +121,7 @@ export default function LoginPage() {
             <ShoppingBag className="h-12 w-12 text-green-600" />
           </div>
           <h1 className="text-5xl font-extrabold text-white tracking-tight mb-4">
-            Welcome to <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-green-300">ZAARV</span>
+            Welcome to <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-green-300">ZAARVE</span>
           </h1>
           <p className="text-lg text-gray-300 max-w-md">
             The next-generation multi-vendor marketplace. Sign in to manage your store, track your orders, or oversee the platform.
@@ -135,7 +135,7 @@ export default function LoginPage() {
           <div>
             <div className="flex items-center gap-2 lg:hidden mb-8 text-2xl font-bold tracking-tight text-gray-900">
               <ShoppingBag className="h-8 w-8 text-green-800" />
-              ZAARV
+              ZAARVE
             </div>
             <h2 className="text-3xl font-bold tracking-tight text-gray-900">
               Sign in to your account
@@ -282,7 +282,7 @@ export default function LoginPage() {
               </div>
               <div>
                 <h3 className="text-lg font-bold text-gray-900">Reset Password</h3>
-                <p className="text-xs text-gray-500">Recover your ZAARV account access</p>
+                <p className="text-xs text-gray-500">Recover your ZAARVE account access</p>
               </div>
             </div>
 
