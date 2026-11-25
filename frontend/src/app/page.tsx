@@ -40,22 +40,17 @@ import {
   BookOpen,
   MapPin,
   Calendar,
-  Compass
+  Compass,
+  AlertCircle
 } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
 import api from "@/lib/api";
 
 const CATEGORY_ICONS: Record<string, any> = {
-  "Homes": Layers,
-  "Cabins and Offices": Store,
-  "Cabin and Home Kits": Package,
-  "Camping": Compass,
-  "Trailers": Car,
-  "Garden Buildings": Wrench,
-  "Outdoor Saunas": HeartPulse,
   "Clothing & Apparel": Shirt,
   "Handicrafts": Gem,
   "Electronics": Laptop,
+  "Motors": Car,
   "Fashion": Sparkles,
   "Collectibles and Art": Palette,
   "Sports": Dumbbell,
@@ -63,163 +58,50 @@ const CATEGORY_ICONS: Record<string, any> = {
   "Industrial equipment": Wrench,
 };
 
-const FEATURED_COLLECTIONS = [
-  {
-    id: "homes",
-    title: "Homes",
-    models: "24 models",
-    tagline: "A place to call your own",
-    image: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=800&auto=format&fit=crop&q=80",
-    href: "/search?category=Homes"
-  },
-  {
-    id: "cabins-and-offices",
-    title: "Cabins and Offices",
-    models: "9 models",
-    tagline: "Room for a different routine",
-    image: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&auto=format&fit=crop&q=80",
-    href: "/search?category=Cabins%20and%20Offices"
-  },
-  {
-    id: "cabin-and-home-kits",
-    title: "Cabin and Home Kits",
-    models: "42 models",
-    tagline: "Build your next chapter",
-    image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=800&auto=format&fit=crop&q=80",
-    href: "/search?category=Cabin%20and%20Home%20Kits"
-  },
-  {
-    id: "camping",
-    title: "Camping & Glamping",
-    models: "3 models",
-    tagline: "Closer to the outdoors",
-    image: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=800&auto=format&fit=crop&q=80",
-    href: "/search?category=Camping"
-  },
-  {
-    id: "trailers",
-    title: "Trailers & Mobile Living",
-    models: "10 models",
-    tagline: "Possibilities on the move",
-    image: "https://images.unsplash.com/photo-1527786356703-4b100091cd2c?w=800&auto=format&fit=crop&q=80",
-    href: "/search?category=Trailers"
-  },
-  {
-    id: "garden-buildings",
-    title: "Garden Buildings",
-    models: "20 models",
-    tagline: "Make more of your outdoors",
-    image: "https://images.unsplash.com/photo-1584738766473-61c083514bf4?w=800&auto=format&fit=crop&q=80",
-    href: "/search?category=Garden%20Buildings"
-  },
-  {
-    id: "outdoor-saunas",
-    title: "Outdoor Saunas & Wellness",
-    models: "8 models",
-    tagline: "Warmth, ritual, recovery",
-    image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&auto=format&fit=crop&q=80",
-    href: "/search?category=Outdoor%20Saunas"
-  }
-];
-
-const DELIVERY_STEPS = [
+const HOW_IT_WORKS_STEPS = [
   {
     step: "STEP 01",
-    title: "Find your fit",
-    subtitle: "Dimensions & Architectural Specs",
-    desc: "Verify floorplans, ceiling heights, electrical specifications, and thermal insulation ratings engineered for your local climate.",
-    details: ["Verified architectural spec sheets", "CAD & 3D layout inspection", "Customizable window & door orientation"]
+    title: "Browse & Select",
+    subtitle: "Direct Independent Makers",
+    desc: "Discover authentic goods directly from verified independent artisans, workshops, and manufacturers worldwide.",
+    details: ["Verified seller KYC profiles", "Real product specifications & variant options", "Transparent pricing with no hidden markups"]
   },
   {
     step: "STEP 02",
-    title: "Plan the way in",
-    subtitle: "Site Access & Delivery Route",
-    desc: "Survey access roads, turning radiuses, overhead power line clearances, and level staging ground for flatbed or crane placement.",
-    details: ["Road clearance survey checklist", "Flatbed & crane coordination", "Escrow protection until offloaded"]
+    title: "Escrow Checkout",
+    subtitle: "Automated Payment Protection",
+    desc: "Your payment is held safely in escrow and is never released to the merchant until you receive and verify your order.",
+    details: ["Encrypted checkout processing", "Multi-seller order separation", "Funds released only upon confirmed delivery"]
   },
   {
     step: "STEP 03",
-    title: "Prepare your place",
-    subtitle: "Foundation & Utility Hookups",
-    desc: "Set concrete piers, helical ground screws, or compacted gravel pad. Connect water, 50A electric hookup, and greywater system.",
-    details: ["Recommended pier spacing guides", "Standard RV/Home utility compatibility", "Dedicated support hotline"]
+    title: "Tracked Delivery",
+    subtitle: "Milestones & 14-Day Guarantee",
+    desc: "Track every step of the transit to your doorstep. Inspect your item with a full 14-day dispute resolution window.",
+    details: ["Live courier milestone tracking", "14-day automated dispute arbitration", "Guaranteed refund if item does not match"]
   }
 ];
 
-const BUYER_FAQS = [
+const MARKETPLACE_FAQS = [
   {
     q: "How does ZAARVE escrow protection keep my purchase safe?",
-    a: "Every transaction on ZAARVE is backed by automated escrow protection. When you place an order, your funds are securely held in trust and are never released to the merchant until your delivery is inspected, confirmed, and verified against the product specifications."
+    a: "Every transaction on ZAARVE is backed by automated escrow protection. When you place an order, your payment is securely held in trust. The merchant only receives payout after you receive your delivery and confirm the items match the listing description."
   },
   {
-    q: "Where can I find detailed specifications, floorplans, and photos?",
-    a: "Each listing features high-resolution interior and exterior galleries, detailed square-footage diagrams, structural framing schematics, and materials manifests. You can also message verified sellers directly for video walkthroughs."
+    q: "How do I track my order delivery?",
+    a: "Once a seller dispatches your parcel, they attach courier tracking details. You can view live tracking milestones in real time directly from your 'My Orders' dashboard."
   },
   {
-    q: "How are delivery schedules and freight transport handled?",
-    a: "Delivery is coordinated with specialized heavy-freight logistics partners. Once your order is confirmed, the seller shares live milestone tracking and schedules an arrival window. Drivers coordinate directly with you for final driveway delivery."
-  },
-  {
-    q: "Can models be customized with off-grid solar or special finishes?",
-    a: "Yes! Many sellers offer selectable variant configurations including off-grid solar packages, composite decking, luxury interior panelling, and bespoke window placements. Check the listing variant options or message the seller before ordering."
+    q: "How are sellers verified on the marketplace?",
+    a: "Before a seller can publish products or receive payouts, they must complete strict Know-Your-Customer (KYC) verification, submitting official government identity and business documentation reviewed by marketplace administrators."
   },
   {
     q: "What is the return and dispute resolution policy?",
-    a: "ZAARVE provides a 14-day formal dispute window. If an item arrives damaged, materially incomplete, or deviates from the approved listing specification, our resolution desk halts payout, issues a freight inspection, and secures your full refund."
-  }
-];
-
-const JOURNAL_STORIES = [
-  {
-    topic: "Small-Space Living",
-    readTime: "3 min read",
-    title: "The art of intentional living in 400 square feet",
-    excerpt: "How modern compact layouts and clever built-ins create an open, tranquil atmosphere without compromising everyday comfort.",
-    image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=800&auto=format&fit=crop&q=80",
-    href: "/info?tab=overview"
+    a: "ZAARVE provides a 14-day formal dispute window from the date of confirmed delivery. If an item arrives damaged, missing components, or deviates materially from the approved listing, our resolution desk halts payout and secures your refund."
   },
   {
-    topic: "Site Preparation",
-    readTime: "5 min read",
-    title: "Concrete piers vs. ground screws: Choosing your foundation",
-    excerpt: "A practical guide to evaluating soil conditions, slopes, frost lines, and municipal permit requirements before your model arrives.",
-    image: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80",
-    href: "/info?tab=shipping"
-  },
-  {
-    topic: "Architectural Design",
-    readTime: "4 min read",
-    title: "Passive solar and Scandinavian timber in prefab cabins",
-    excerpt: "Exploring natural thermal efficiency, sustainable cedar siding, and minimalist aesthetic principles designed to withstand all four seasons.",
-    image: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&auto=format&fit=crop&q=80",
-    href: "/info?tab=guarantee"
-  }
-];
-
-const CUSTOMER_REVIEWS = [
-  {
-    author: "Elena Rostova",
-    location: "Bozeman, MT",
-    model: "Prefab Cabin - 200 Sq Ft",
-    rating: 5,
-    text: "The delivery team coordinated the drop-off flawlessly onto our gravel pad. Construction tolerances and double-glazed windows are exceptional. Kept warm all winter.",
-    date: "Verified Delivery · October 2026"
-  },
-  {
-    author: "Marcus Vance",
-    location: "Bend, OR",
-    model: "Sauna Kit - Novus Lux",
-    rating: 5,
-    text: "Escrow gave us complete peace of mind with a high-value purchase. The timber fragrance and craftsmanship are true Scandinavian quality.",
-    date: "Verified Delivery · November 2026"
-  },
-  {
-    author: "Claire & David Chen",
-    location: "Asheville, NC",
-    model: "Tiny Home - TSE-211",
-    rating: 5,
-    text: "Everything arrived exactly as detailed on the CAD spec sheet. The seller was responsive through every milestone of the cross-country transport.",
-    date: "Verified Delivery · September 2026"
+    q: "How can I open a store and sell on ZAARVE?",
+    a: "Anyone with authentic products can click 'Sell on ZAARVE' to register as a seller, complete quick identity verification, and begin listing products across our global marketplace departments."
   }
 ];
 
@@ -235,7 +117,6 @@ export default function StorefrontPage() {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [wishlist, setWishlist] = useState<Set<string>>(new Set());
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [collectionScrollIndex, setCollectionScrollIndex] = useState(0);
 
   // Lock body scroll when mobile drawer is open
   useEffect(() => {
@@ -252,7 +133,7 @@ export default function StorefrontPage() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await api.get('/catalog/products?limit=24');
+        const res = await api.get('/catalog/products?limit=50');
         if (res.data.success) {
           setProducts(res.data.data || []);
         }
@@ -321,7 +202,7 @@ export default function StorefrontPage() {
     e.stopPropagation();
 
     if (!isAuthenticated) {
-      router.push('/login?redirect=/');
+      router.push(`/login?redirect=/`);
       return;
     }
 
@@ -357,13 +238,35 @@ export default function StorefrontPage() {
     }
   };
 
-  const scrollCollections = (direction: 'left' | 'right') => {
-    const el = document.getElementById("collections-scroll-container");
-    if (el) {
-      const scrollAmount = direction === 'left' ? -380 : 380;
-      el.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+  const getProductImage = (product: any) => {
+    const imageBase = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://zaarv-marketplace.onrender.com';
+    if (product.images && product.images.length > 0 && product.images[0]) {
+      const img = product.images[0];
+      if (img.startsWith('http://') || img.startsWith('https://')) return img;
+      return `${imageBase}${img.startsWith('/') ? '' : '/'}${img}`;
     }
+    return null;
   };
+
+  // Group real products by category for dynamic departmental shelves
+  const productsByCategory = categories.map(cat => ({
+    category: cat,
+    items: products.filter(p => p.categoryId === cat.id || p.category?.id === cat.id)
+  })).filter(group => group.items.length > 0);
+
+  // Extract distinct verified stores from active products
+  const activeStores = Array.from(
+    new Map(
+      products
+        .filter(p => p.seller?.store?.name)
+        .map(p => [p.seller.store.name, {
+          name: p.seller.store.name,
+          logoUrl: p.seller.store.logoUrl,
+          sellerId: p.seller.id,
+          itemCount: products.filter(item => item.sellerId === p.sellerId).length
+        }])
+    ).values()
+  );
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-sans text-gray-900 w-full overflow-x-hidden">
@@ -535,31 +438,36 @@ export default function StorefrontPage() {
             </Link>
           </div>
 
-          {/* Featured Collections Section */}
+          {/* Real Categories Section */}
           <div className="space-y-1">
-            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-1">Shop Collections</p>
+            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-1">Shop by Department</p>
             <div className="space-y-0.5">
               <Link
                 href="/search"
                 onClick={() => setMobileDrawerOpen(false)}
                 className="flex items-center justify-between py-2 px-2.5 text-xs font-bold text-[#133825] hover:bg-green-50 rounded-sm transition-colors"
               >
-                <span>All Collections</span>
+                <span>All Departments</span>
                 <ChevronRight className="h-3.5 w-3.5 text-gray-400" />
               </Link>
-              {FEATURED_COLLECTIONS.map((col) => (
-                <Link
-                  key={col.id}
-                  href={col.href}
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className="flex items-center justify-between py-2 px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-100 rounded-sm transition-colors"
-                >
-                  <div className="flex items-center gap-2.5 truncate">
-                    <span className="truncate">{col.title}</span>
-                  </div>
-                  <span className="text-[10px] text-gray-400">{col.models}</span>
-                </Link>
-              ))}
+              {categories.map((cat) => {
+                const IconComponent = CATEGORY_ICONS[cat.name] || Tag;
+                const count = products.filter(p => p.categoryId === cat.id || p.category?.id === cat.id).length;
+                return (
+                  <Link
+                    key={cat.id}
+                    href={`/search?categoryId=${cat.id}&category=${encodeURIComponent(cat.name)}`}
+                    onClick={() => setMobileDrawerOpen(false)}
+                    className="flex items-center justify-between py-2 px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-100 rounded-sm transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5 truncate">
+                      <IconComponent className="h-3.5 w-3.5 text-[#133825] shrink-0" />
+                      <span className="truncate">{cat.name}</span>
+                    </div>
+                    {count > 0 && <span className="text-[10px] text-gray-400">{count} items</span>}
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -596,9 +504,9 @@ export default function StorefrontPage() {
                 Hi! <Link href="/login" className="text-[#133825] font-semibold hover:underline">Sign in</Link> or <Link href="/register" className="text-[#133825] font-semibold hover:underline">register</Link>
               </span>
             )}
-            <a href="#collections" className="hover:underline hidden sm:inline">Collections</a>
-            <a href="#process" className="hover:underline hidden md:inline">Delivery Planning</a>
-            <a href="#questions" className="hover:underline hidden md:inline">Buyer FAQs</a>
+            <a href="#marketplace-catalog" className="hover:underline hidden sm:inline">Featured Catalog</a>
+            <a href="#how-it-works" className="hover:underline hidden md:inline">How It Works</a>
+            <a href="#buyer-faqs" className="hover:underline hidden md:inline">Buyer FAQs</a>
             <Link href="/info?tab=contact" className="hover:underline hidden lg:inline">Help & Support</Link>
           </div>
           <div className="flex items-center space-x-3 sm:space-x-4 text-[11px] sm:text-xs">
@@ -671,7 +579,7 @@ export default function StorefrontPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full py-2.5 px-3.5 text-sm md:text-base focus:outline-none bg-transparent"
-                placeholder="Search homes, cabins, models, or categories..."
+                placeholder="Search products, brands, artisans, or categories across all stores..."
               />
               <button type="submit" className="bg-[#133825] text-white px-5 sm:px-8 font-bold hover:bg-[#0e2d1d] transition-colors text-xs sm:text-sm md:text-base flex items-center gap-1.5 shrink-0 rounded-r-full">
                 <Search className="h-4 w-4 sm:hidden" />
@@ -682,20 +590,11 @@ export default function StorefrontPage() {
         </div>
       </header>
 
-      {/* Category Nav Bar */}
+      {/* Dynamic Category Navigation Bar */}
       <div className="border-b border-gray-200 bg-white">
         <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 flex space-x-6 py-2.5 text-xs font-semibold text-gray-700 overflow-x-auto whitespace-nowrap no-scrollbar">
-          <Link href="/" className="hover:text-[#133825] font-bold text-[#133825]">All Collections</Link>
-          {FEATURED_COLLECTIONS.map((cat) => (
-            <Link 
-              key={cat.id} 
-              href={cat.href}
-              className="hover:text-[#133825] hover:underline transition-colors"
-            >
-              {cat.title}
-            </Link>
-          ))}
-          {categories.filter(c => !FEATURED_COLLECTIONS.some(fc => fc.title.toLowerCase() === c.name.toLowerCase())).map((cat) => (
+          <Link href="/search" className="hover:text-[#133825] font-bold text-[#133825]">All Departments</Link>
+          {categories.map((cat) => (
             <Link 
               key={cat.id} 
               href={`/search?categoryId=${cat.id}&category=${encodeURIComponent(cat.name)}`}
@@ -707,214 +606,177 @@ export default function StorefrontPage() {
         </div>
       </div>
 
-      {/* ── 1. Full-Bleed Architectural Hero Banner ── */}
-      <section className="relative w-full bg-[#0a1e13] text-white overflow-hidden" aria-label="Hero Showcase">
+      {/* ── 1. Dynamic Marketplace Hero Banner ── */}
+      <section className="relative w-full bg-[#0a1e13] text-white overflow-hidden" aria-label="Marketplace Banner">
         <div className="absolute inset-0 z-0">
-          <img 
-            src="https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=1800&auto=format&fit=crop&q=85" 
-            alt="ZAARVE Portable Architectural Homes" 
-            className="w-full h-full object-cover object-center opacity-40 mix-blend-luminosity scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0a1e13] via-[#0a1e13]/85 to-transparent"></div>
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(132,204,22,0.15),transparent_50%)]"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0a1e13] via-[#0e2d1d] to-[#143b27]"></div>
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(132,204,22,0.18),transparent_55%)]"></div>
+          <div 
+            className="absolute inset-0 opacity-10 pointer-events-none"
+            style={{
+              backgroundImage: "radial-gradient(circle, #84cc16 1px, transparent 1px)",
+              backgroundSize: "28px 28px"
+            }}
+          ></div>
         </div>
 
-        <div className="relative z-10 max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-36">
+        <div className="relative z-10 max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
           <div className="max-w-2xl">
             <p className="text-xs sm:text-sm font-bold uppercase tracking-widest text-lime-400 mb-4 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
-              ZAARVE · PORTABLE HOMES & ARCHITECTURAL SPACES
+              ZAARVE · INDEPENDENT MULTI-VENDOR MARKETPLACE
             </p>
             
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight uppercase leading-[0.95] mb-6">
-              <span>YOUR SPACE.</span><br />
-              <span className="text-lime-400">YOUR NEXT CHAPTER.</span>
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight uppercase leading-[0.98] mb-5">
+              <span>DISCOVER INDEPENDENT MAKERS.</span><br />
+              <span className="text-lime-400">DIRECT TO YOUR DOOR.</span>
             </h1>
 
-            <p className="text-base sm:text-lg lg:text-xl text-gray-200 mb-8 leading-relaxed font-light max-w-xl">
-              Thoughtfully engineered portable homes, modular cabins, sauna retreats, and prefabricated kits delivered directly to your property with escrow-backed protection.
+            <p className="text-sm sm:text-base lg:text-lg text-gray-200 mb-8 leading-relaxed font-light max-w-xl">
+              Shop authentic goods from verified merchants with multi-seller order splitting, automated escrow protection, and global tracked shipping.
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
               <a 
-                href="#featured-models" 
-                className="bg-lime-400 hover:bg-lime-300 text-[#0a1e13] px-8 py-4 text-sm font-extrabold rounded-full transition-all shadow-lg hover:shadow-lime-400/20 inline-flex items-center gap-2"
+                href="#marketplace-catalog" 
+                className="bg-lime-400 hover:bg-lime-300 text-[#0a1e13] px-8 py-3.5 text-sm font-extrabold rounded-full transition-all shadow-lg hover:shadow-lime-400/20 inline-flex items-center gap-2"
               >
                 <ShoppingBag className="w-4 h-4" />
-                Shop Now
+                Browse Catalog
               </a>
-              <a 
-                href="#collections" 
-                className="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-8 py-4 text-sm font-bold rounded-full transition-colors backdrop-blur-xs inline-flex items-center gap-1.5"
+              <Link 
+                href="/seller" 
+                className="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-8 py-3.5 text-sm font-bold rounded-full transition-colors backdrop-blur-xs inline-flex items-center gap-1.5"
               >
-                Explore Collections <ArrowUpRight className="w-4 h-4 text-lime-400" />
-              </a>
+                Sell on ZAARVE <ArrowUpRight className="w-4 h-4 text-lime-400" />
+              </Link>
             </div>
           </div>
         </div>
 
-        {/* Bottom Hero Trust Ticker */}
+        {/* Real Marketplace Live Stats Strip */}
         <div className="relative z-10 border-t border-white/10 bg-black/40 backdrop-blur-md py-4">
           <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-medium text-gray-300">
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-lime-400 shrink-0" />
-              <span>Automated Escrow Protection</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Truck className="w-4 h-4 text-lime-400 shrink-0" />
-              <span>Full Freight Delivery Coordination</span>
+              <Package className="w-4 h-4 text-lime-400 shrink-0" />
+              <span>{products.length}+ Live Verified Listings</span>
             </div>
             <div className="flex items-center gap-2.5">
               <Layers className="w-4 h-4 text-lime-400 shrink-0" />
-              <span>Direct-from-Manufacturer Pricing</span>
+              <span>{categories.length} Active Departments</span>
             </div>
             <div className="flex items-center gap-2.5">
-              <CheckCircle className="w-4 h-4 text-lime-400 shrink-0" />
-              <span>110+ Certified Architectural Models</span>
+              <ShieldCheck className="w-4 h-4 text-lime-400 shrink-0" />
+              <span>100% Escrow Protection</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Truck className="w-4 h-4 text-lime-400 shrink-0" />
+              <span>Tracked Delivery Worldwide</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── 2. Category / Collection Showcase Carousel ── */}
-      <section id="collections" className="py-16 sm:py-24 bg-[#f9f7f1] border-b border-gray-200 scroll-mt-14" aria-labelledby="collections-title">
+      {/* ── 2. Real Categories Showcase (From Database) ── */}
+      <section className="py-14 sm:py-20 bg-[#f9f7f1] border-b border-gray-200" aria-labelledby="departments-title">
         <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Split Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-12 gap-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-10 gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#133825] mb-2">
-                FIND WHAT FEELS LIKE YOU
+              <p className="text-xs font-bold uppercase tracking-widest text-[#133825] mb-1.5">
+                SHOP BY DEPARTMENT
               </p>
-              <h2 id="collections-title" className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
-                Different spaces.<br />
-                <em className="font-serif italic font-normal text-[#133825]">More possibilities.</em>
+              <h2 id="departments-title" className="text-2xl sm:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
+                Explore categories.<br />
+                <em className="font-serif italic font-normal text-[#133825]">Curated by maker specialty.</em>
               </h2>
             </div>
-            <div className="md:text-right max-w-md">
-              <p className="text-xs sm:text-sm text-gray-600 mb-3">
-                Explore 7 distinct collections designed for the way you want to live, work, and retreat.
-              </p>
-              <div className="flex items-center md:justify-end gap-3">
-                <div className="hidden sm:flex items-center gap-1.5 mr-2">
-                  <button 
-                    onClick={() => scrollCollections('left')} 
-                    className="w-9 h-9 rounded-full border border-gray-300 hover:border-[#133825] hover:bg-white text-gray-700 flex items-center justify-center transition-colors"
-                    aria-label="Previous slide"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button 
-                    onClick={() => scrollCollections('right')} 
-                    className="w-9 h-9 rounded-full border border-gray-300 hover:border-[#133825] hover:bg-white text-gray-700 flex items-center justify-center transition-colors"
-                    aria-label="Next slide"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-                <Link 
-                  href="/search" 
-                  className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#133825] hover:underline"
-                >
-                  All collections <ArrowUpRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* Horizontal Scrollable Carousel */}
-          <div 
-            id="collections-scroll-container" 
-            className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-4 pt-2 -mx-4 px-4 sm:mx-0 sm:px-0 scroll-smooth snap-x"
-          >
-            {FEATURED_COLLECTIONS.map((col) => (
-              <Link
-                key={col.id}
-                href={col.href}
-                className="group flex-shrink-0 w-[270px] sm:w-[320px] lg:w-[360px] bg-white rounded-xl overflow-hidden border border-gray-200 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col snap-start"
-              >
-                {/* Image Stage */}
-                <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
-                  <img 
-                    src={col.image} 
-                    alt={col.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center text-gray-900 group-hover:bg-[#133825] group-hover:text-white transition-colors shadow-xs">
-                    <ArrowUpRight className="w-4 h-4" />
-                  </div>
-                </div>
-
-                {/* Caption Content */}
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <h3 className="text-base sm:text-lg font-bold text-gray-900 group-hover:text-[#133825] transition-colors">
-                        {col.title}
-                      </h3>
-                      <span className="text-[11px] font-semibold text-[#133825] bg-[#edf2e9] px-2.5 py-0.5 rounded-full shrink-0">
-                        {col.models}
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-500 font-medium">
-                      {col.tagline}
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── 3. Featured Models & Spaces Grid ── */}
-      <section id="featured-models" className="py-16 sm:py-24 bg-[#f4f7f2] border-b border-gray-200 scroll-mt-14" aria-labelledby="featured-title">
-        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Split Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-12 gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#133825] mb-2">
-                A FEW PLACES TO BEGIN
-              </p>
-              <h2 id="featured-title" className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
-                Spaces worth<br />
-                <em className="font-serif italic font-normal text-[#133825]">a closer look.</em>
-              </h2>
-            </div>
-            <div className="md:text-right max-w-md">
-              <p className="text-xs sm:text-sm text-gray-600 mb-3">
-                A home, a quiet workspace, a little retreat. See where your next chapter could begin.
-              </p>
+            <div className="md:text-right">
               <Link 
                 href="/search" 
                 className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#133825] hover:underline"
               >
-                Visit the shop <ArrowUpRight className="w-4 h-4" />
+                All departments <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Dynamic Category Cards Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
+            {categories.map((cat) => {
+              const IconComponent = CATEGORY_ICONS[cat.name] || Tag;
+              const count = products.filter(p => p.categoryId === cat.id || p.category?.id === cat.id).length;
+
+              return (
+                <Link
+                  key={cat.id}
+                  href={`/search?categoryId=${cat.id}&category=${encodeURIComponent(cat.name)}`}
+                  className="group bg-white rounded-xl p-4 sm:p-5 border border-gray-200 shadow-xs hover:shadow-md hover:border-[#133825] transition-all flex flex-col justify-between"
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="w-10 h-10 rounded-lg bg-[#edf2e9] text-[#133825] group-hover:bg-[#133825] group-hover:text-white flex items-center justify-center transition-colors">
+                      <IconComponent className="w-5 h-5" />
+                    </div>
+                    <span className="text-[10px] font-semibold text-gray-400 bg-gray-50 px-2 py-0.5 rounded-full border border-gray-100">
+                      {count} {count === 1 ? 'item' : 'items'}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-bold text-gray-900 group-hover:text-[#133825] transition-colors line-clamp-1 mb-1">
+                      {cat.name}
+                    </h3>
+                    <p className="text-[11px] text-gray-500 line-clamp-2">
+                      {cat.description || "Browse verified independent merchant listings in this department."}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── 3. Real Live Products Catalog (From Database) ── */}
+      <main id="marketplace-catalog" className="py-14 sm:py-20 bg-[#f4f7f2] border-b border-gray-200 scroll-mt-14" aria-labelledby="featured-title">
+        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-10 gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-[#133825] mb-1.5">
+                LIVE MARKETPLACE CATALOG
+              </p>
+              <h2 id="featured-title" className="text-2xl sm:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
+                Featured products.<br />
+                <em className="font-serif italic font-normal text-[#133825]">Fresh from verified sellers.</em>
+              </h2>
+            </div>
+            <div className="md:text-right">
+              <Link 
+                href="/search?sortBy=newest" 
+                className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#133825] hover:underline"
+              >
+                View full catalog ({products.length} items) <ArrowUpRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
 
           {/* Product Cards Grid */}
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {[1, 2, 3].map((n) => (
-                <div key={n} className="animate-pulse bg-white p-5 rounded-xl border border-gray-200 flex flex-col gap-4">
-                  <div className="bg-gray-200 aspect-[4/3] rounded-lg"></div>
-                  <div className="h-5 bg-gray-200 rounded w-3/4"></div>
-                  <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                  <div className="h-6 bg-gray-200 rounded w-1/3 mt-2"></div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="animate-pulse bg-white p-4 rounded-xl border border-gray-200 flex flex-col gap-3">
+                  <div className="bg-gray-200 aspect-square rounded-lg"></div>
+                  <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                  <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                  <div className="h-5 bg-gray-200 rounded w-1/3 mt-2"></div>
                 </div>
               ))}
             </div>
           ) : products.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
-              {products.slice(0, 8).map((product) => {
-                const imageSrc = product.images?.[0]
-                  ? (product.images[0].startsWith('http') 
-                      ? product.images[0] 
-                      : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'https://zaarv-marketplace.onrender.com'}${product.images[0]}`)
-                  : "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=800&auto=format&fit=crop&q=80";
-
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              {products.map((product) => {
+                const imageSrc = getProductImage(product);
                 const isWishlisted = wishlist.has(product.id);
+                const IconComponent = CATEGORY_ICONS[product.category?.name] || ShoppingBag;
 
                 return (
                   <div 
@@ -922,21 +784,28 @@ export default function StorefrontPage() {
                     className="group bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 flex flex-col"
                   >
                     {/* Top Image Box */}
-                    <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
-                      <img
-                        src={imageSrc}
-                        alt={product.title}
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=800&auto=format&fit=crop&q=80";
-                        }}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
+                    <div className="relative aspect-square bg-[#fbfbfa] flex items-center justify-center overflow-hidden p-3 border-b border-gray-100">
+                      {imageSrc ? (
+                        <img
+                          src={imageSrc}
+                          alt={product.title}
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=60";
+                          }}
+                          className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center justify-center text-gray-300">
+                          <IconComponent className="w-12 h-12 text-gray-300 mb-1" />
+                          <span className="text-[10px] text-gray-400 uppercase font-semibold">Verified Listing</span>
+                        </div>
+                      )}
                       
-                      {/* Floating Wishlist Heart */}
+                      {/* Wishlist Heart Button */}
                       <button
                         type="button"
                         onClick={(e) => toggleWishlist(product.id, e)}
-                        className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                        className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
                           isWishlisted ? "bg-red-50 text-red-600" : "bg-white/90 text-gray-500 hover:text-red-500"
                         } shadow-xs backdrop-blur-xs`}
                         aria-label="Save to wishlist"
@@ -945,38 +814,50 @@ export default function StorefrontPage() {
                       </button>
 
                       {product.stock <= 5 && product.stock > 0 && (
-                        <span className="absolute bottom-3 left-3 bg-[#133825] text-white text-[10px] font-bold px-2 py-0.5 rounded">
-                          Only {product.stock} available
+                        <span className="absolute bottom-2.5 left-2.5 bg-amber-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
+                          Only {product.stock} left
+                        </span>
+                      )}
+
+                      {product.condition && product.condition !== "NEW" && (
+                        <span className="absolute top-2.5 left-2.5 bg-gray-800 text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">
+                          {product.condition.replace(/_/g, " ")}
                         </span>
                       )}
                     </div>
 
                     {/* Card Content */}
-                    <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div className="p-4 flex-1 flex flex-col justify-between">
                       <div>
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">
-                          {product.category?.name || "Architectural Space"} · SKU-#{product.id.slice(0, 6)}
-                        </div>
-                        <h3 className="text-base font-bold text-gray-900 group-hover:text-[#133825] transition-colors line-clamp-1 mb-1">
+                        {product.category?.name && (
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1 truncate">
+                            {product.category.name}
+                          </div>
+                        )}
+                        <h3 className="text-xs sm:text-sm font-bold text-gray-900 group-hover:text-[#133825] transition-colors line-clamp-2 mb-1">
                           {product.title}
                         </h3>
-                        <p className="text-xs text-gray-500 line-clamp-2 mb-3">
-                          {product.description || "Certified modular construction with double-glazed glass and integrated structural frame."}
+                        <p className="text-[11px] text-gray-500 line-clamp-1 mb-2">
+                          {product.seller?.store?.name ? `Store: ${product.seller.store.name}` : (product.brand ? `Brand: ${product.brand}` : "Verified Seller")}
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
+                      <div className="pt-2.5 border-t border-gray-100 flex items-center justify-between">
                         <div>
-                          <p className="text-[10px] text-gray-400 uppercase font-semibold">Price</p>
-                          <p className="text-lg font-black text-[#133825]">
-                            ${(product.priceCents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          <p className="text-base sm:text-lg font-black text-[#133825]">
+                            ${(product.priceCents / 100).toFixed(2)}
                           </p>
+                          {product.originalPriceCents && product.originalPriceCents > product.priceCents && (
+                            <p className="text-[10px] text-gray-400 line-through">
+                              ${(product.originalPriceCents / 100).toFixed(2)}
+                            </p>
+                          )}
                         </div>
                         <Link
                           href={`/product/${product.id}`}
-                          className="px-4 py-2 bg-[#edf2e9] hover:bg-[#133825] hover:text-white text-[#133825] font-bold text-xs rounded-full transition-all flex items-center gap-1"
+                          className="px-3 py-1.5 bg-[#edf2e9] hover:bg-[#133825] hover:text-white text-[#133825] font-bold text-xs rounded-full transition-all flex items-center gap-1"
                         >
-                          Details <ArrowUpRight className="w-3.5 h-3.5" />
+                          View <ArrowUpRight className="w-3 h-3" />
                         </Link>
                       </div>
                     </div>
@@ -987,30 +868,126 @@ export default function StorefrontPage() {
           ) : (
             <div className="text-center py-16 bg-white rounded-xl border border-gray-200">
               <ShoppingBag className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-              <h3 className="text-base font-bold text-gray-900">Models Being Uploaded</h3>
-              <p className="text-xs text-gray-500 mt-1">Verified sellers are listing new models shortly.</p>
+              <h3 className="text-base font-bold text-gray-900">No Listings Uploaded Yet</h3>
+              <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
+                Be the first seller to upload products or check back as verified merchants publish new inventory.
+              </p>
+              <Link
+                href="/seller/products/new"
+                className="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#133825] text-white text-xs font-bold rounded-full hover:bg-[#0e2d1d] transition-colors"
+              >
+                Upload a Product &rarr;
+              </Link>
             </div>
           )}
-
-          {/* Discovery Outro Bar */}
-          <div className="mt-12 text-center p-8 bg-white rounded-xl border border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-center sm:text-left">
-              <h3 className="text-lg font-bold text-gray-900">There&apos;s more to discover.</h3>
-              <p className="text-xs text-gray-500">Explore complete models across all sizes, layouts, and configurations.</p>
-            </div>
-            <Link
-              href="/search"
-              className="px-6 py-3 border-2 border-[#133825] text-[#133825] hover:bg-[#133825] hover:text-white font-bold text-xs sm:text-sm rounded-full transition-all inline-flex items-center gap-1.5"
-            >
-              Shop all 110 models &rarr;
-            </Link>
-          </div>
         </div>
-      </section>
+      </main>
 
-      {/* ── 4. Dark Delivery Planning & Process Band ── */}
-      <section id="process" className="py-20 sm:py-28 bg-[#0e2d1d] text-white relative overflow-hidden scroll-mt-14" aria-labelledby="process-title">
-        {/* Subtle Architectural Blueprint Grid */}
+      {/* ── 4. Dynamic Department Shelves (Real Products By Category) ── */}
+      {productsByCategory.map(({ category, items }) => (
+        <section key={category.id} className="py-12 sm:py-16 bg-white border-b border-gray-200">
+          <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#133825] bg-[#edf2e9] px-2 py-0.5 rounded">
+                  Department Shelf
+                </span>
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">
+                  Trending in {category.name}
+                </h2>
+              </div>
+              <Link
+                href={`/search?categoryId=${category.id}&category=${encodeURIComponent(category.name)}`}
+                className="text-xs font-bold text-[#133825] hover:underline flex items-center gap-1"
+              >
+                See all {items.length} {category.name} &rarr;
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+              {items.slice(0, 4).map((product) => {
+                const imageSrc = getProductImage(product);
+                return (
+                  <Link
+                    key={product.id}
+                    href={`/product/${product.id}`}
+                    className="group flex flex-col bg-white border border-gray-200 rounded-xl overflow-hidden hover:border-[#133825] hover:shadow-xs transition-all p-3"
+                  >
+                    <div className="relative aspect-square bg-gray-50 rounded-lg flex items-center justify-center overflow-hidden mb-2 p-2">
+                      {imageSrc ? (
+                        <img
+                          src={imageSrc}
+                          alt={product.title}
+                          className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform"
+                        />
+                      ) : (
+                        <ShoppingBag className="w-8 h-8 text-gray-300" />
+                      )}
+                    </div>
+                    <h3 className="text-xs font-bold text-gray-900 group-hover:text-[#133825] line-clamp-1 mb-1">
+                      {product.title}
+                    </h3>
+                    <p className="text-sm font-extrabold text-[#133825]">
+                      ${(product.priceCents / 100).toFixed(2)}
+                    </p>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      ))}
+
+      {/* ── 5. Active Verified Stores Spotlight (From Database) ── */}
+      {activeStores.length > 0 && (
+        <section className="py-12 sm:py-16 bg-[#f9f7f1] border-b border-gray-200">
+          <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-[#133825] mb-1">
+                  VERIFIED STORES
+                </p>
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  Shop from Independent Storefronts
+                </h2>
+              </div>
+              <Link href="/seller" className="text-xs font-bold text-[#133825] hover:underline">
+                Open a Store &rarr;
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {activeStores.map((store) => (
+                <div
+                  key={store.name}
+                  className="bg-white p-5 rounded-xl border border-gray-200 flex items-center gap-4 shadow-xs"
+                >
+                  <div className="w-12 h-12 rounded-full bg-[#133825] text-white flex items-center justify-center font-bold text-base shrink-0">
+                    {store.name[0]}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-bold text-gray-900 truncate">{store.name}</h3>
+                    <p className="text-xs text-gray-500">{store.itemCount} published {store.itemCount === 1 ? 'item' : 'items'}</p>
+                    <span className="inline-block mt-1 text-[10px] text-green-700 bg-green-50 px-2 py-0.5 rounded font-semibold">
+                      KYC Verified
+                    </span>
+                  </div>
+                  <Link
+                    href={`/search`}
+                    className="p-2 text-gray-400 hover:text-[#133825] transition-colors"
+                    aria-label={`View ${store.name}`}
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── 6. How ZAARVE Works (The Real Multi-Vendor Protocol) ── */}
+      <section id="how-it-works" className="py-16 sm:py-24 bg-[#0e2d1d] text-white relative overflow-hidden scroll-mt-14" aria-labelledby="process-title">
         <div 
           className="absolute inset-0 opacity-10 pointer-events-none"
           style={{
@@ -1020,27 +997,25 @@ export default function StorefrontPage() {
         ></div>
 
         <div className="relative z-10 max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Split Section Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-lime-400 mb-2">
-                BEFORE YOUR NEXT CHAPTER
+                BUYER & SELLER PROTECTION
               </p>
               <h2 id="process-title" className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
-                Planning delivery,<br />
-                <em className="font-serif italic font-normal text-lime-400">made clearer.</em>
+                How ZAARVE works.<br />
+                <em className="font-serif italic font-normal text-lime-400">Trust built on escrow.</em>
               </h2>
             </div>
             <div className="md:text-right max-w-md">
               <p className="text-xs sm:text-sm text-gray-300">
-                A little planning goes a long way. Three things to line up before your new space arrives.
+                A modern cross-border marketplace built on verified merchant identity and escrow-backed delivery peace of mind.
               </p>
             </div>
           </div>
 
-          {/* 3 Step Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-            {DELIVERY_STEPS.map((step) => (
+            {HOW_IT_WORKS_STEPS.map((step) => (
               <div
                 key={step.step}
                 className="bg-white/5 border border-white/10 rounded-xl p-6 sm:p-8 backdrop-blur-xs flex flex-col justify-between hover:bg-white/10 transition-colors"
@@ -1078,53 +1053,37 @@ export default function StorefrontPage() {
               </div>
             ))}
           </div>
-
-          {/* Consultation CTA Strip */}
-          <div className="mt-12 text-center p-6 bg-white/5 border border-white/10 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-center sm:text-left">
-              <p className="text-sm font-bold text-white">Need site inspection advice?</p>
-              <p className="text-xs text-gray-300">Speak with our dedicated freight & architectural support desk.</p>
-            </div>
-            <Link
-              href="/info?tab=contact"
-              className="px-6 py-2.5 bg-lime-400 hover:bg-lime-300 text-[#0e2d1d] font-bold text-xs rounded-full transition-colors"
-            >
-              Contact Support Desk
-            </Link>
-          </div>
         </div>
       </section>
 
-      {/* ── 5. Buyer FAQs Split Section ── */}
-      <section id="questions" className="py-16 sm:py-24 bg-[#fbfbfa] border-b border-gray-200 scroll-mt-14" aria-labelledby="faq-title">
+      {/* ── 7. Real Marketplace FAQs ── */}
+      <section id="buyer-faqs" className="py-16 sm:py-24 bg-[#fbfbfa] border-b border-gray-200 scroll-mt-14" aria-labelledby="faq-title">
         <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
-            {/* Left Intro (Sticky) */}
             <div className="lg:col-span-5">
               <div className="lg:sticky lg:top-28">
                 <p className="text-xs font-bold uppercase tracking-widest text-[#133825] mb-2">
-                  BUYER FAQs
+                  MARKETPLACE FAQs
                 </p>
                 <h2 id="faq-title" className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight mb-4">
                   Good questions.<br />
                   <em className="font-serif italic font-normal text-[#133825]">Clear answers.</em>
                 </h2>
                 <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-6">
-                  Useful details to help you take the next step with confidence. From payment escrow to foundation checks.
+                  Learn how multi-seller checkout, escrow fund release, and 14-day dispute guarantees operate.
                 </p>
                 <div className="w-12 h-1 bg-[#133825] mb-6"></div>
                 <Link
                   href="/info?tab=overview"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#133825] hover:underline"
                 >
-                  View full knowledge base <ArrowUpRight className="w-4 h-4" />
+                  View full policy center <ArrowUpRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
 
-            {/* Right Expandable Accordions */}
             <div className="lg:col-span-7 space-y-4">
-              {BUYER_FAQS.map((faq, idx) => {
+              {MARKETPLACE_FAQS.map((faq, idx) => {
                 const isOpen = openFaq === idx;
                 return (
                   <div
@@ -1163,200 +1122,79 @@ export default function StorefrontPage() {
         </div>
       </section>
 
-      {/* ── 6. Editorial Journal / News & Guides ── */}
-      <section className="py-16 sm:py-24 bg-white border-b border-gray-200" aria-labelledby="journal-title">
-        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Split Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-12 gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#133825] mb-2">
-                FROM THE ZAARVE JOURNAL
-              </p>
-              <h2 id="journal-title" className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
-                Good spaces start with good ideas.
-              </h2>
-            </div>
-            <div className="md:text-right max-w-md">
-              <p className="text-xs sm:text-sm text-gray-600 mb-3">
-                Thoughtful reads and practical guides for the way you want to live.
-              </p>
-              <Link 
-                href="/info?tab=overview" 
-                className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#133825] hover:underline"
-              >
-                All news & blogs <ArrowUpRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-          {/* 3 Story Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-            {JOURNAL_STORIES.map((story, idx) => (
-              <Link
-                key={idx}
-                href={story.href}
-                className="group flex flex-col bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-md transition-all duration-300"
-              >
-                <div className="relative aspect-[16/10] bg-gray-100 overflow-hidden">
-                  <img
-                    src={story.image}
-                    alt={story.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-xs text-[10px] font-bold text-[#133825] px-2.5 py-0.5 rounded-full uppercase">
-                    {story.topic}
-                  </div>
-                </div>
-
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <span className="text-[11px] text-gray-400 font-medium">{story.readTime}</span>
-                    <h3 className="text-base font-bold text-gray-900 group-hover:text-[#133825] transition-colors mt-1 mb-2">
-                      {story.title}
-                    </h3>
-                    <p className="text-xs text-gray-500 leading-relaxed font-light">
-                      {story.excerpt}
-                    </p>
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-gray-100 flex items-center text-xs font-bold text-[#133825] group-hover:underline">
-                    Read story <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── 7. Customer Perspectives & Reviews ── */}
-      <section className="py-16 sm:py-24 bg-[#f9f7f1] border-b border-gray-200" aria-labelledby="reviews-title">
-        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-12 gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#133825] mb-2">
-                THE ZAARVE PERSPECTIVE
-              </p>
-              <h2 id="reviews-title" className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
-                A space. A story.<br />
-                <em className="font-serif italic font-normal text-[#133825]">A little perspective.</em>
-              </h2>
-            </div>
-            <div className="flex items-center gap-4 bg-white px-5 py-3 rounded-xl border border-gray-200 shadow-2xs">
-              <div className="text-3xl font-black text-[#133825]">4.9</div>
-              <div>
-                <div className="flex text-amber-400">
-                  {"★".repeat(5)}
-                </div>
-                <p className="text-[11px] text-gray-500 font-semibold">120+ verified buyer deliveries</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Testimonial Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-            {CUSTOMER_REVIEWS.map((rev, idx) => (
-              <div 
-                key={idx}
-                className="bg-white p-6 sm:p-8 rounded-xl border border-gray-200 shadow-xs flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex text-amber-400 text-sm">
-                      {"★".repeat(rev.rating)}
-                    </div>
-                    <span className="text-[10px] font-bold text-[#133825] bg-[#edf2e9] px-2 py-0.5 rounded">
-                      Verified
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-gray-700 leading-relaxed italic mb-6">
-                    &ldquo;{rev.text}&rdquo;
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-gray-100">
-                  <p className="text-xs font-bold text-gray-900">{rev.author}</p>
-                  <p className="text-[11px] text-gray-500">{rev.model} · {rev.location}</p>
-                  <p className="text-[10px] text-gray-400 mt-0.5">{rev.date}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── 8. Brand Statement & Architectural CTA Strip ── */}
+      {/* ── 8. Merchant CTA Banner ── */}
       <section className="bg-gradient-to-r from-[#0a1e13] via-[#0e2d1d] to-[#143b27] text-white py-14 sm:py-20 relative overflow-hidden">
         <div className="relative z-10 max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
           <div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight mb-2">
-              YOUR SPACE. <span className="text-lime-400">YOUR NEXT CHAPTER.</span>
+              SELL ON ZAARVE. <span className="text-lime-400">REACH BUYERS WORLDWIDE.</span>
             </h2>
             <p className="text-xs sm:text-sm text-gray-300 max-w-xl font-light">
-              Connect directly with verified builders, compare architectural specifications, and checkout with complete escrow peace of mind.
+              Join verified independent makers. Set your own prices, manage inventory, and enjoy automated escrow payouts directly to your bank account.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
             <Link
-              href="/search"
+              href="/seller"
               className="px-7 py-3.5 bg-lime-400 hover:bg-lime-300 text-[#0a1e13] font-extrabold text-xs sm:text-sm rounded-full transition-colors shadow-md inline-flex items-center gap-1.5"
             >
-              Explore the Collection <ArrowUpRight className="w-4 h-4" />
+              Open Your Store Today <ArrowUpRight className="w-4 h-4" />
             </Link>
             <Link
-              href="/seller"
+              href="/info?tab=selling"
               className="px-7 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs sm:text-sm rounded-full transition-colors"
             >
-              Sell on ZAARVE
+              Seller Fee Schedule & Policy
             </Link>
           </div>
         </div>
       </section>
 
-      {/* ── 9. Comprehensive Dark Architectural Footer ── */}
+      {/* ── 9. Comprehensive Architectural Footer ── */}
       <footer className="bg-[#0b1a12] text-gray-300 text-xs border-t border-white/10 pt-16 pb-12">
         <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
             {/* Column 1: Support */}
             <div>
               <h4 className="text-white font-bold text-xs uppercase tracking-wider mb-4 border-b border-white/10 pb-2">
-                Support
+                Support & Trust
               </h4>
               <ul className="space-y-2.5 text-gray-400">
-                <li><a href="#questions" className="hover:text-lime-400 transition-colors">Buyer FAQs</a></li>
-                <li><a href="#process" className="hover:text-lime-400 transition-colors">Delivery Planning</a></li>
-                <li><a href="#process" className="hover:text-lime-400 transition-colors">Site Preparation Checklist</a></li>
+                <li><a href="#buyer-faqs" className="hover:text-lime-400 transition-colors">Buyer FAQs</a></li>
+                <li><a href="#how-it-works" className="hover:text-lime-400 transition-colors">How Escrow Works</a></li>
                 <li><Link href="/info?tab=guarantee" className="hover:text-lime-400 transition-colors text-white font-medium">Money Back Guarantee</Link></li>
+                <li><Link href="/info?tab=shipping" className="hover:text-lime-400 transition-colors">Shipping & Delivery Times</Link></li>
                 <li><Link href="/info?tab=contact" className="hover:text-lime-400 transition-colors">Contact Support Desk</Link></li>
               </ul>
             </div>
 
-            {/* Column 2: Shop Collections */}
+            {/* Column 2: Departments */}
             <div>
               <h4 className="text-white font-bold text-xs uppercase tracking-wider mb-4 border-b border-white/10 pb-2">
-                Shop Collections
+                Departments
               </h4>
               <ul className="space-y-2.5 text-gray-400">
-                {FEATURED_COLLECTIONS.map(col => (
-                  <li key={col.id}>
-                    <Link href={col.href} className="hover:text-lime-400 transition-colors">
-                      {col.title}
+                {categories.slice(0, 6).map(cat => (
+                  <li key={cat.id}>
+                    <Link href={`/search?categoryId=${cat.id}&category=${encodeURIComponent(cat.name)}`} className="hover:text-lime-400 transition-colors">
+                      {cat.name}
                     </Link>
                   </li>
                 ))}
               </ul>
             </div>
 
-            {/* Column 3: Before You Order Guidance */}
+            {/* Column 3: Selling on ZAARVE */}
             <div>
               <h4 className="text-white font-bold text-xs uppercase tracking-wider mb-4 border-b border-white/10 pb-2">
-                Before You Order
+                Sell on ZAARVE
               </h4>
               <ul className="space-y-2.5 text-gray-400">
-                <li><Link href="/info?tab=shipping" className="hover:text-lime-400 transition-colors">Freight & Crane Coordination</Link></li>
-                <li><Link href="/info?tab=overview" className="hover:text-lime-400 transition-colors">Foundation & Pier Guidelines</Link></li>
-                <li><Link href="/info?tab=resolution" className="hover:text-lime-400 transition-colors">Escrow Inspection Period</Link></li>
-                <li><Link href="/info?tab=selling" className="hover:text-lime-400 transition-colors">Builder KYC Verification</Link></li>
-                <li><Link href="/info?tab=terms" className="hover:text-lime-400 transition-colors">User Agreement & Terms</Link></li>
+                <li><Link href="/seller" className="hover:text-lime-400 transition-colors">Seller Portal Dashboard</Link></li>
+                <li><Link href="/seller/kyc" className="hover:text-lime-400 transition-colors">Merchant KYC Verification</Link></li>
+                <li><Link href="/seller/products/new" className="hover:text-lime-400 transition-colors">List a New Product</Link></li>
+                <li><Link href="/seller/ledger" className="hover:text-lime-400 transition-colors">Payouts & Escrow Ledger</Link></li>
+                <li><Link href="/info?tab=selling" className="hover:text-lime-400 transition-colors">Seller Policies & Fees</Link></li>
               </ul>
             </div>
 
@@ -1366,7 +1204,7 @@ export default function StorefrontPage() {
                 About ZAARVE
               </h4>
               <p className="text-gray-400 leading-relaxed font-light mb-4">
-                ZAARVE is the premier direct-to-consumer marketplace for portable architectural homes, prefab cabins, and functional outdoor spaces.
+                ZAARVE is the multi-vendor marketplace connecting independent makers, artisans, and stores directly with customers under automated escrow protection.
               </p>
               <Link 
                 href="/seller" 
@@ -1380,7 +1218,7 @@ export default function StorefrontPage() {
           {/* Bottom Legal / Copyright Bar */}
           <div className="pt-8 border-t border-white/10 text-gray-500 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px]">
             <div>
-              &copy; {new Date().getFullYear()} ZAARVE Homes & Architectural Marketplace Inc. All rights reserved.
+              &copy; {new Date().getFullYear()} ZAARVE Marketplace Inc. All rights reserved.
             </div>
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Link href="/info?tab=terms" className="hover:text-gray-300">User Agreement</Link>
