@@ -78,7 +78,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {isSidebarOpen && (
         <div 
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-xs transition-opacity"
+          className="fixed inset-0 bg-black/50 z-[90] lg:hidden backdrop-blur-xs transition-opacity"
         />
       )}
 
@@ -86,7 +86,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside 
         className={`${
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        } fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-gray-200 transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 flex flex-col`}
+        } fixed inset-y-0 left-0 z-[100] w-72 bg-white border-r border-gray-200 transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 flex flex-col`}
       >
         <div className="flex items-center justify-between h-16 px-6 border-b border-gray-100">
           <Link href="/admin" className="flex items-center gap-2">

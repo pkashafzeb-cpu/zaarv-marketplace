@@ -126,14 +126,14 @@ export default function StorefrontPage() {
       {mobileDrawerOpen && (
         <div 
           onClick={() => setMobileDrawerOpen(false)}
-          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 md:hidden transition-opacity duration-300"
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[90] md:hidden transition-opacity duration-300"
           aria-hidden="true"
         />
       )}
 
       {/* Mobile Navigation Slide-over Drawer */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[85%] max-w-sm bg-white shadow-2xl transition-transform duration-300 ease-in-out md:hidden flex flex-col ${
+        className={`fixed inset-y-0 left-0 z-[100] w-[85%] max-w-sm bg-white shadow-2xl transition-transform duration-300 ease-in-out md:hidden flex flex-col ${
           mobileDrawerOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         aria-label="Mobile Navigation"
@@ -376,7 +376,7 @@ export default function StorefrontPage() {
       </div>
 
       {/* Main Header */}
-      <header className="border-b border-gray-200 bg-white sticky top-0 z-50 py-2.5 sm:py-3 md:py-4 shadow-2xs">
+      <header className="border-b border-gray-200 bg-white sticky top-0 z-30 py-2.5 sm:py-3 md:py-4 shadow-2xs">
         <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center gap-2.5 sm:gap-3 md:gap-6">
           {/* Logo & Mobile Nav */}
           <div className="w-full md:w-auto flex items-center justify-between">

@@ -218,14 +218,14 @@ function SearchResultsContent() {
       {showMobileFilters && (
         <div
           onClick={() => setShowMobileFilters(false)}
-          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 lg:hidden transition-opacity duration-300"
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[90] lg:hidden transition-opacity duration-300"
           aria-hidden="true"
         />
       )}
 
       {/* Mobile Filter Slide-over Drawer */}
       <aside
-        className={`fixed inset-y-0 right-0 z-50 w-[85%] max-w-sm bg-white shadow-2xl transition-transform duration-300 ease-in-out lg:hidden flex flex-col ${
+        className={`fixed inset-y-0 right-0 z-[100] w-[85%] max-w-sm bg-white shadow-2xl transition-transform duration-300 ease-in-out lg:hidden flex flex-col ${
           showMobileFilters ? "translate-x-0" : "translate-x-full"
         }`}
         aria-label="Filter Products"
