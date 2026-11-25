@@ -36,6 +36,7 @@ function SearchResultsContent() {
   const [minRating, setMinRating] = useState("0");
   const [sortBy, setSortBy] = useState("newest");
   const [totalCount, setTotalCount] = useState(0);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   // Keep state synchronized with URL search parameters
   useEffect(() => {
@@ -128,10 +129,10 @@ function SearchResultsContent() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
           {/* Left Sidebar Filters */}
-          <div className="lg:col-span-1 space-y-6">
+          <div className={`lg:col-span-1 space-y-6 ${showMobileFilters ? "block" : "hidden lg:block"}`}>
             <div className="bg-white p-5 rounded-sm border border-gray-100 shadow-xs">
               <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
                 <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
@@ -228,17 +229,33 @@ function SearchResultsContent() {
           {/* Results Area */}
           <div className="lg:col-span-3">
             {/* Toolbar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-white p-4 rounded-sm border border-gray-100 shadow-xs">
-              <div>
-                <h1 className="text-base font-bold text-gray-900">
-                  {loading ? "Searching..." : `${totalCount} item${totalCount !== 1 ? 's' : ''} found`}
-                </h1>
-                {query && <p className="text-xs text-gray-400 mt-0.5">Results matching &ldquo;{query}&rdquo;</p>}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6 bg-white p-3.5 sm:p-4 rounded-sm border border-gray-100 shadow-xs">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h1 className="text-sm sm:text-base font-bold text-gray-900">
+                    {loading ? "Searching..." : `${totalCount} item${totalCount !== 1 ? 's' : ''} found`}
+                  </h1>
+                  {query && <p className="text-xs text-gray-400 mt-0.5">Results matching &ldquo;{query}&rdquo;</p>}
+                </div>
+
+                {/* Mobile Filter Button */}
+                <button
+                  onClick={() => setShowMobileFilters(!showMobileFilters)}
+                  className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 rounded-sm text-xs font-semibold text-gray-700 bg-gray-50 hover:bg-gray-100"
+                >
+                  <Filter className="w-3.5 h-3.5 text-green-800" />
+                  <span>{showMobileFilters ? "Hide Filters" : "Filters"}</span>
+                  {(selectedCategory !== 'ALL' || minPrice || maxPrice || inStockOnly || minRating !== '0') && (
+                    <span className="w-2 h-2 rounded-full bg-green-700"></span>
+                  )}
+                </button>
               </div>
 
-              <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-gray-400" />
-                <span className="text-xs text-gray-500 font-medium">Sort:</span>
+              <div className="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-gray-400" />
+                  <span className="text-xs text-gray-500 font-medium">Sort:</span>
+                </div>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
@@ -278,7 +295,7 @@ function SearchResultsContent() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
                 {products.map((product) => (
                   <Link
                     key={product.id}
@@ -286,11 +303,14 @@ function SearchResultsContent() {
                     className="bg-white border border-gray-100 rounded-sm shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group"
                   >
                     <div>
-                      <div className="h-44 sm:h-48 bg-gray-100 relative overflow-hidden flex items-center justify-center">
+                      <div className="h-36 sm:h-48 bg-gray-100 relative overflow-hidden flex items-center justify-center">
                         {product.images?.[0] ? (
                           <img
                             src={product.images[0].startsWith('http') ? product.images[0] : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'https://zaarv-marketplace.onrender.com'}${product.images[0]}`}
                             alt={product.title}
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=60";
+                            }}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         ) : (

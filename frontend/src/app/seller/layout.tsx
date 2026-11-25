@@ -25,13 +25,17 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
   const router = useRouter();
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
-  const [isSidebarOpen, setSidebarOpen] = useState(true);
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     if (!isAuthenticated || user?.role !== "SELLER") {
       router.push("/login");
+    }
+    // Default open on desktop
+    if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+      setSidebarOpen(true);
     }
   }, [isAuthenticated, user, router]);
 
@@ -53,7 +57,15 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
   ];
 
   return (
-    <div className="flex h-screen bg-white font-sans text-gray-900">
+    <div className="flex h-screen bg-white font-sans text-gray-900 overflow-hidden relative">
+      {/* Mobile Backdrop */}
+      {isSidebarOpen && (
+        <div 
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-xs transition-opacity"
+        />
+      )}
+
       {/* Sidebar */}
       <aside 
         className={`${
@@ -81,6 +93,11 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
                 <Link
                   key={item.name}
                   href={item.href}
+                  onClick={() => {
+                    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                      setSidebarOpen(false);
+                    }
+                  }}
                   className={`flex items-center px-3 py-2.5 rounded-sm text-sm transition-colors ${
                     isActive 
                       ? "bg-green-800 text-white font-semibold" 

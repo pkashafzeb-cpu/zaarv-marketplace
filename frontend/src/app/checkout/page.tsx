@@ -143,10 +143,10 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 py-6 sm:py-10 lg:py-12">
+      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
         
-        <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-8">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight mb-6 sm:mb-8">
           Secure Checkout
         </h1>
 
@@ -157,14 +157,14 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        <div className="flex flex-col lg:flex-row gap-8">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
           {/* Shipping Form */}
           <div className="lg:w-2/3">
             <form onSubmit={handleCheckout} className="bg-white rounded-sm border border-gray-100 shadow-sm overflow-hidden">
-              <div className="px-8 py-6 border-b border-gray-100 bg-gray-50/50">
-                <h2 className="text-xl font-bold text-gray-900">Shipping Information</h2>
+              <div className="px-4 py-4 sm:px-8 sm:py-6 border-b border-gray-100 bg-gray-50/50">
+                <h2 className="text-lg sm:text-xl font-bold text-gray-900">Shipping Information</h2>
               </div>
-              <div className="p-8 space-y-6">
+              <div className="p-4 sm:p-8 space-y-5 sm:space-y-6">
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Street Address</label>
@@ -286,22 +286,22 @@ export default function CheckoutPage() {
                 </div>
 
               </div>
-              <div className="px-8 py-6 bg-gray-50/50 border-t border-gray-100 flex items-center justify-between">
-                <div className="text-xs text-gray-500">
+              <div className="px-4 py-4 sm:px-8 sm:py-6 bg-gray-50/50 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="text-xs text-gray-500 text-center sm:text-left">
                   {paymentMethod === "COD" ? (
                     <span className="flex items-center text-amber-700 font-medium">
-                      <Truck className="w-4 h-4 mr-1" /> Order now, pay upon delivery
+                      <Truck className="w-4 h-4 mr-1 shrink-0" /> Order now, pay upon delivery
                     </span>
                   ) : (
                     <span className="flex items-center text-gray-600">
-                      <CreditCard className="w-4 h-4 mr-1" /> Instant online checkout
+                      <CreditCard className="w-4 h-4 mr-1 shrink-0" /> Instant online checkout
                     </span>
                   )}
                 </div>
                 <button
                   type="submit"
                   disabled={processing}
-                  className="inline-flex items-center px-8 py-4 bg-green-800 hover:bg-green-900 text-white font-bold rounded-sm transition-all disabled:opacity-50 text-sm shadow-sm"
+                  className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-3.5 sm:py-4 bg-green-800 hover:bg-green-900 text-white font-bold rounded-sm transition-all disabled:opacity-50 text-sm shadow-sm"
                 >
                   {processing ? (
                     "Placing Order..."
@@ -317,7 +317,7 @@ export default function CheckoutPage() {
 
           {/* Checkout Summary */}
           <div className="lg:w-1/3">
-            <div className="bg-white rounded-sm border border-gray-100 shadow-sm p-8 sticky top-24">
+            <div className="bg-white rounded-sm border border-gray-100 shadow-sm p-5 sm:p-8 sticky top-24">
               <h2 className="text-lg font-bold text-gray-900 mb-6">Order Overview</h2>
               
               <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">

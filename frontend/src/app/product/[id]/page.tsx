@@ -159,19 +159,19 @@ export default function ProductDetailPage() {
   const conditionInfo = product.condition ? CONDITION_LABELS[product.condition] : null;
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 py-4 sm:py-8 lg:py-12">
+      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
 
-        <Link href="/" className="inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-900 mb-8 transition-colors">
+        <Link href="/" className="inline-flex items-center text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-900 mb-4 sm:mb-6 transition-colors">
           <ArrowLeft className="w-4 h-4 mr-2" /> Back to Catalog
         </Link>
 
         <div className="bg-white rounded-sm shadow-sm border border-gray-100 overflow-hidden flex flex-col lg:flex-row">
 
           {/* ── Image Gallery ── */}
-          <div className="lg:w-1/2 p-6 flex flex-col items-center justify-between border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
+          <div className="lg:w-1/2 p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-between border-b lg:border-b-0 lg:border-r border-gray-100 bg-white">
             {/* Main Stage (1:1 fixed-ratio) */}
-            <div className="w-full max-w-[480px] aspect-square bg-[#f8f8f8] rounded border border-gray-200 relative flex items-center justify-center overflow-hidden p-4 group">
+            <div className="w-full max-w-[480px] aspect-square bg-[#f8f8f8] rounded border border-gray-200 relative flex items-center justify-center overflow-hidden p-3 sm:p-4 group">
               {product.images && product.images.length > 0 ? (
                 <img
                   src={`${imageBase}${product.images[activeImageIndex] || product.images[0]}`}
@@ -194,14 +194,14 @@ export default function ProductDetailPage() {
 
             {/* Thumbnail Row */}
             {product.images && product.images.length > 1 && (
-              <div className="w-full max-w-[480px] flex items-center gap-3 mt-4 overflow-x-auto pb-2">
+              <div className="w-full max-w-[480px] flex items-center gap-2 sm:gap-3 mt-3 sm:mt-4 overflow-x-auto pb-2 no-scrollbar">
                 {product.images.map((img: string, idx: number) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => setActiveImageIndex(idx)}
                     onMouseEnter={() => setActiveImageIndex(idx)}
-                    className={`relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 aspect-square rounded border-2 overflow-hidden bg-[#fafafa] flex items-center justify-center p-1 transition-all ${
+                    className={`relative w-14 h-14 sm:w-20 sm:h-20 flex-shrink-0 aspect-square rounded border-2 overflow-hidden bg-[#fafafa] flex items-center justify-center p-1 transition-all ${
                       activeImageIndex === idx
                         ? 'border-green-800 shadow-sm ring-1 ring-green-800'
                         : 'border-gray-200 hover:border-gray-400 opacity-70 hover:opacity-100'
@@ -219,7 +219,7 @@ export default function ProductDetailPage() {
           </div>
 
           {/* ── Product Details ── */}
-          <div className="lg:w-1/2 p-8 lg:p-12 flex flex-col">
+          <div className="lg:w-1/2 p-4 sm:p-6 lg:p-10 flex flex-col">
 
             {/* Badges row */}
             <div className="flex flex-wrap items-center gap-2 mb-4">

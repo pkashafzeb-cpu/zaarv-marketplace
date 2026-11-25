@@ -102,13 +102,13 @@ export default function StorefrontPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col font-sans text-gray-900">
+    <div className="min-h-screen bg-white flex flex-col font-sans text-gray-900 w-full overflow-x-hidden">
       {/* Top Utility Nav */}
-      <div className="border-b border-gray-200 text-xs bg-gray-50/50">
-        <div className="max-w-[1280px] mx-auto px-4 flex justify-between items-center h-8">
-          <div className="flex items-center space-x-4">
+      <div className="border-b border-gray-200 text-xs bg-gray-50/70">
+        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center py-1 sm:h-8 sm:py-0 gap-2">
+          <div className="flex items-center space-x-3 sm:space-x-4 text-[11px] sm:text-xs">
             {isAuthenticated ? (
-              <span>
+              <span className="truncate max-w-[150px] sm:max-w-none">
                 Hi, <b>{user?.firstName}</b>!
               </span>
             ) : (
@@ -117,11 +117,11 @@ export default function StorefrontPage() {
               </span>
             )}
             <a href="#featured-deals" className="hover:underline hidden sm:inline text-gray-600">Daily Deals</a>
-            <Link href="/info?tab=guarantee" className="hover:underline hidden sm:inline text-gray-600">Money Back Guarantee</Link>
-            <Link href="/info?tab=contact" className="hover:underline hidden md:inline text-gray-600">Help & Support</Link>
+            <Link href="/info?tab=guarantee" className="hover:underline hidden md:inline text-gray-600">Money Back Guarantee</Link>
+            <Link href="/info?tab=contact" className="hover:underline hidden lg:inline text-gray-600">Help & Support</Link>
           </div>
-          <div className="flex items-center space-x-4">
-            <Link href="/seller" className="hover:underline font-semibold text-green-900">Sell on ZAARVE</Link>
+          <div className="flex items-center space-x-3 sm:space-x-4 text-[11px] sm:text-xs">
+            <Link href="/seller" className="hover:underline font-semibold text-green-900 hidden xs:inline">Sell on ZAARVE</Link>
             <Link href={user?.role === 'ADMIN' ? '/admin' : user?.role === 'SELLER' ? '/seller' : '/profile'} className="hover:underline text-gray-700">
               My Account
             </Link>
@@ -138,8 +138,8 @@ export default function StorefrontPage() {
       </div>
 
       {/* Main Header */}
-      <header className="border-b border-gray-200 bg-white sticky top-0 z-50 py-3 md:py-4 shadow-2xs">
-        <div className="max-w-[1280px] mx-auto px-4 flex flex-col md:flex-row items-center gap-3 md:gap-6">
+      <header className="border-b border-gray-200 bg-white sticky top-0 z-50 py-2.5 sm:py-3 md:py-4 shadow-2xs">
+        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center gap-2.5 sm:gap-3 md:gap-6">
           {/* Logo & Mobile Nav */}
           <div className="w-full md:w-auto flex items-center justify-between">
             <Link href="/" className="text-2xl md:text-3xl font-black tracking-tighter text-green-800 shrink-0">
@@ -147,13 +147,13 @@ export default function StorefrontPage() {
             </Link>
             
             <div className="flex items-center gap-3 md:hidden">
-              <Link href={user?.role === 'ADMIN' ? '/admin' : user?.role === 'SELLER' ? '/seller' : '/profile'} className="text-gray-700">
+              <Link href={user?.role === 'ADMIN' ? '/admin' : user?.role === 'SELLER' ? '/seller' : '/profile'} className="p-1.5 text-gray-700 hover:text-green-800">
                 <User className="h-5 w-5" />
               </Link>
-              <Link href="/cart" className="flex items-center text-gray-700 relative">
+              <Link href="/cart" className="p-1.5 flex items-center text-gray-700 hover:text-green-800 relative">
                 <ShoppingCart className="h-6 w-6" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-2 bg-green-800 text-white text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center">
+                  <span className="absolute 0 -top-0.5 -right-0.5 bg-green-800 text-white text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}
@@ -171,10 +171,10 @@ export default function StorefrontPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full py-2.5 px-3 text-sm md:text-base focus:outline-none"
+                className="w-full py-2 sm:py-2.5 px-3 text-sm md:text-base focus:outline-none"
                 placeholder="Search products, brands, artisans, or categories..."
               />
-              <button type="submit" className="bg-green-800 text-white px-5 md:px-8 font-bold hover:bg-green-900 transition-colors text-sm md:text-base flex items-center gap-1.5">
+              <button type="submit" className="bg-green-800 text-white px-4 sm:px-6 md:px-8 font-bold hover:bg-green-900 transition-colors text-xs sm:text-sm md:text-base flex items-center gap-1.5 shrink-0">
                 <Search className="h-4 w-4 sm:hidden" />
                 <span className="hidden sm:inline">Search</span>
               </button>
@@ -185,7 +185,7 @@ export default function StorefrontPage() {
 
       {/* Category Nav Bar */}
       <div className="border-b border-gray-200 bg-white">
-        <div className="max-w-[1280px] mx-auto px-4 flex space-x-6 py-2.5 text-xs font-semibold text-gray-700 overflow-x-auto whitespace-nowrap no-scrollbar">
+        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 flex space-x-6 py-2.5 text-xs font-semibold text-gray-700 overflow-x-auto whitespace-nowrap no-scrollbar">
           <Link href="/" className="hover:text-green-800 font-bold text-green-800">All</Link>
           {categories.length > 0 ? (
             categories.map((cat) => (
@@ -214,7 +214,7 @@ export default function StorefrontPage() {
       </div>
 
       {/* Hero Banner */}
-      <div className="max-w-[1280px] mx-auto px-4 py-4 md:py-6 w-full">
+      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-6 w-full">
         <div className="bg-gradient-to-r from-green-950 via-green-900 to-green-800 text-white rounded-lg md:rounded-sm p-6 sm:p-10 md:p-12 flex flex-col md:flex-row items-center justify-between relative overflow-hidden shadow-sm">
           <div className="max-w-xl relative z-10 text-center md:text-left">
             <span className="inline-block bg-green-500/20 text-green-200 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3 border border-green-500/30">
@@ -253,7 +253,7 @@ export default function StorefrontPage() {
 
       {/* Trust & Guarantees Strip */}
       <div className="border-y border-gray-100 bg-gray-50/70 py-4 my-2">
-        <div className="max-w-[1280px] mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-center sm:text-left">
+        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-center sm:text-left">
           <div className="flex items-center justify-center sm:justify-start gap-3">
             <div className="w-9 h-9 rounded-full bg-green-100 text-green-800 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />
@@ -297,7 +297,7 @@ export default function StorefrontPage() {
       </div>
 
       {/* Visual Category Exploration Grid */}
-      <section className="max-w-[1280px] mx-auto px-4 py-8 w-full">
+      <section className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
         <div className="flex items-center justify-between mb-5">
           <div>
             <h2 className="text-lg md:text-xl font-bold text-gray-900">Explore by Category</h2>
@@ -308,7 +308,7 @@ export default function StorefrontPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
           {categories.slice(0, 6).map((cat) => {
             const IconComponent = CATEGORY_ICONS[cat.name] || Tag;
             return (
@@ -331,7 +331,7 @@ export default function StorefrontPage() {
       </section>
 
       {/* Featured Products & Deals */}
-      <main id="featured-deals" className="flex-1 max-w-[1280px] mx-auto px-4 py-8 w-full scroll-mt-20">
+      <main id="featured-deals" className="flex-1 max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full scroll-mt-20">
         <div className="flex items-center justify-between mb-6">
           <div>
             <span className="text-[11px] font-bold text-green-800 uppercase tracking-wider">Live Catalog</span>
@@ -343,7 +343,7 @@ export default function StorefrontPage() {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-6">
             {[1, 2, 3, 4, 5].map((n) => (
               <div key={n} className="animate-pulse flex flex-col gap-2 bg-white p-3 border border-gray-100 rounded-sm">
                 <div className="bg-gray-200 aspect-square w-full rounded-sm"></div>
@@ -353,7 +353,7 @@ export default function StorefrontPage() {
             ))}
           </div>
         ) : products.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-6">
             {products.map((product) => {
               const imageSrc = product.images?.[0]
                 ? (product.images[0].startsWith('http') 
@@ -428,7 +428,7 @@ export default function StorefrontPage() {
 
       {/* Comprehensive Footer with Dedicated Policy Links */}
       <footer className="bg-gray-50 border-t border-gray-200 mt-auto py-12 text-xs">
-        <div className="max-w-[1280px] mx-auto px-4">
+        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
             {/* Column 1: Buy */}
             <div>

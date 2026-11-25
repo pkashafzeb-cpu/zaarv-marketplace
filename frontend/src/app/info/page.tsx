@@ -93,38 +93,40 @@ function InfoContent() {
       </div>
 
       {/* Main Content Layout */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <main className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
           {/* Sidebar Nav */}
-          <aside className="lg:col-span-1 space-y-1">
-            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-3 mb-2">
+          <aside className="lg:col-span-1">
+            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-1 sm:px-3 mb-2">
               Browse Policies
             </p>
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleTabChange(item.id)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-semibold rounded-sm transition-all text-left ${
-                    isActive
-                      ? "bg-green-800 text-white shadow-xs"
-                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Icon className={`w-4 h-4 ${isActive ? "text-green-200" : "text-gray-400"}`} />
-                    <span>{item.label}</span>
-                  </div>
-                  <ChevronRight className={`w-3.5 h-3.5 ${isActive ? "text-white" : "text-gray-300"}`} />
-                </button>
-              );
-            })}
+            <div className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-2 lg:pb-0">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleTabChange(item.id)}
+                    className={`flex-shrink-0 lg:w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-semibold rounded-sm transition-all text-left whitespace-nowrap lg:whitespace-normal ${
+                      isActive
+                        ? "bg-green-800 text-white shadow-xs"
+                        : "text-gray-600 bg-white lg:bg-transparent border border-gray-100 lg:border-transparent hover:bg-gray-100 hover:text-gray-900"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Icon className={`w-4 h-4 ${isActive ? "text-green-200" : "text-gray-400"}`} />
+                      <span>{item.label}</span>
+                    </div>
+                    <ChevronRight className={`hidden lg:block w-3.5 h-3.5 ${isActive ? "text-white" : "text-gray-300"}`} />
+                  </button>
+                );
+              })}
+            </div>
           </aside>
 
           {/* Content Pane */}
-          <section className="lg:col-span-3 bg-white border border-gray-200 rounded-sm p-6 sm:p-10 shadow-xs">
+          <section className="lg:col-span-3 bg-white border border-gray-200 rounded-sm p-4 sm:p-8 lg:p-10 shadow-xs">
             {/* OVERVIEW TAB */}
             {activeTab === "overview" && (
               <div className="space-y-8 animate-in fade-in duration-300">

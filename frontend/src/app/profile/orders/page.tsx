@@ -199,20 +199,20 @@ export default function CustomerOrdersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between mb-6">
+    <div className="min-h-screen bg-gray-50 py-6 sm:py-10 lg:py-12">
+      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
-            <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Your Orders</h1>
-            <p className="text-sm text-gray-500 mt-1">Track packages, manage deliveries, or open returns and disputes.</p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">Your Orders</h1>
+            <p className="text-xs sm:text-sm text-gray-500 mt-1">Track packages, manage deliveries, or open returns and disputes.</p>
           </div>
-          <Link href="/" className="text-sm font-semibold text-green-800 hover:text-green-900">
+          <Link href="/" className="text-xs sm:text-sm font-semibold text-green-800 hover:text-green-900">
             Continue Shopping →
           </Link>
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex gap-1 bg-white border border-gray-100 rounded-sm p-1 mb-6 shadow-sm w-fit">
+        <div className="flex gap-1 bg-white border border-gray-100 rounded-sm p-1 mb-6 shadow-sm w-fit max-w-full overflow-x-auto no-scrollbar">
           {FILTER_TABS.map((tab) => (
             <button
               key={tab.key}
