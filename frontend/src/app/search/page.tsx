@@ -38,6 +38,18 @@ function SearchResultsContent() {
   const [totalCount, setTotalCount] = useState(0);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
+  // Lock body scroll when mobile filter drawer is open
+  useEffect(() => {
+    if (showMobileFilters) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showMobileFilters]);
+
   // Keep state synchronized with URL search parameters
   useEffect(() => {
     const urlCategory = searchParams.get("categoryId") || searchParams.get("category") || "ALL";
@@ -102,8 +114,164 @@ function SearchResultsContent() {
     setSortBy("newest");
   };
 
+  const renderFilterControls = (isMobileDrawer = false) => (
+    <>
+      {!isMobileDrawer && (
+        <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
+          <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+            <Filter className="w-4 h-4 text-green-800" /> Filters
+          </h3>
+          <button
+            onClick={handleResetFilters}
+            className="text-xs text-gray-400 hover:text-green-800 transition-colors"
+          >
+            Reset All
+          </button>
+        </div>
+      )}
+
+      {/* Category Filter */}
+      <div className="mb-6">
+        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Category</label>
+        <select
+          value={selectedCategory}
+          onChange={(e) => setSelectedCategory(e.target.value)}
+          className="w-full text-xs border border-gray-200 rounded-sm py-2 px-3 bg-white focus:outline-none focus:ring-1 focus:ring-green-800"
+        >
+          <option value="ALL">All Categories</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>{c.name}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* Price Range Filter */}
+      <div className="mb-6">
+        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Price Range ($)</label>
+        <div className="grid grid-cols-2 gap-2 mb-2">
+          <input
+            type="number"
+            placeholder="Min"
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+            className="w-full text-xs border border-gray-200 rounded-sm py-1.5 px-2.5 bg-white"
+          />
+          <input
+            type="number"
+            placeholder="Max"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+            className="w-full text-xs border border-gray-200 rounded-sm py-1.5 px-2.5 bg-white"
+          />
+        </div>
+        {!isMobileDrawer && (
+          <button
+            onClick={fetchResults}
+            className="w-full py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-sm transition-colors"
+          >
+            Apply Price
+          </button>
+        )}
+      </div>
+
+      {/* Availability Filter */}
+      <div className="mb-6">
+        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Availability</label>
+        <label className="flex items-center gap-2 cursor-pointer text-xs text-gray-700">
+          <input
+            type="checkbox"
+            checked={inStockOnly}
+            onChange={(e) => setInStockOnly(e.target.checked)}
+            className="rounded text-green-800 focus:ring-green-800"
+          />
+          <span>In Stock Only</span>
+        </label>
+      </div>
+
+      {/* Rating Filter */}
+      <div>
+        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Customer Rating</label>
+        <div className="space-y-1.5">
+          {[4, 3, 2, 1].map((r) => (
+            <button
+              key={r}
+              onClick={() => setMinRating(minRating === r.toString() ? "0" : r.toString())}
+              className={`w-full flex items-center justify-between text-xs p-1.5 rounded-sm transition-colors ${
+                minRating === r.toString() ? "bg-amber-50 text-amber-900 font-bold" : "hover:bg-gray-50 text-gray-600"
+              }`}
+            >
+              <div className="flex items-center">
+                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 mr-1.5" />
+                <span>{r} Stars & Above</span>
+              </div>
+              {minRating === r.toString() && <Check className="w-3.5 h-3.5 text-amber-700" />}
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+
   return (
     <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
+      {/* Mobile Filter Slide-over Drawer Backdrop */}
+      {showMobileFilters && (
+        <div
+          onClick={() => setShowMobileFilters(false)}
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 lg:hidden transition-opacity duration-300"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Mobile Filter Slide-over Drawer */}
+      <aside
+        className={`fixed inset-y-0 right-0 z-50 w-[85%] max-w-sm bg-white shadow-2xl transition-transform duration-300 ease-in-out lg:hidden flex flex-col ${
+          showMobileFilters ? "translate-x-0" : "translate-x-full"
+        }`}
+        aria-label="Filter Products"
+      >
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-gray-50/80">
+          <div className="flex items-center gap-2">
+            <Filter className="w-4 h-4 text-green-800" />
+            <h2 className="text-sm font-bold text-gray-900">Filters</h2>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="text-xs font-semibold text-gray-500 hover:text-green-800 transition-colors"
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowMobileFilters(false)}
+              className="p-1.5 text-gray-400 hover:text-gray-900 rounded-sm hover:bg-gray-100 transition-colors"
+              aria-label="Close filters"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-5">
+          {renderFilterControls(true)}
+        </div>
+
+        <div className="p-4 border-t border-gray-100 bg-gray-50">
+          <button
+            type="button"
+            onClick={() => {
+              fetchResults();
+              setShowMobileFilters(false);
+            }}
+            className="w-full py-2.5 px-4 bg-green-800 hover:bg-green-900 text-white font-bold text-xs rounded-sm transition-colors shadow-xs"
+          >
+            Show Results ({totalCount} items)
+          </button>
+        </div>
+      </aside>
+
       {/* Search Header */}
       <div className="bg-white border-b border-gray-200 py-4 sticky top-0 z-20 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4">
@@ -131,98 +299,10 @@ function SearchResultsContent() {
 
       <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
-          {/* Left Sidebar Filters */}
-          <div className={`lg:col-span-1 space-y-6 ${showMobileFilters ? "block" : "hidden lg:block"}`}>
+          {/* Desktop Left Sidebar Filters */}
+          <div className="hidden lg:block lg:col-span-1 space-y-6">
             <div className="bg-white p-5 rounded-sm border border-gray-100 shadow-xs">
-              <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
-                <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                  <Filter className="w-4 h-4 text-green-800" /> Filters
-                </h3>
-                <button
-                  onClick={handleResetFilters}
-                  className="text-xs text-gray-400 hover:text-green-800 transition-colors"
-                >
-                  Reset All
-                </button>
-              </div>
-
-              {/* Category Filter */}
-              <div className="mb-6">
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Category</label>
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="w-full text-xs border border-gray-200 rounded-sm py-2 px-3 bg-white focus:outline-none focus:ring-1 focus:ring-green-800"
-                >
-                  <option value="ALL">All Categories</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Price Range Filter */}
-              <div className="mb-6">
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Price Range ($)</label>
-                <div className="grid grid-cols-2 gap-2 mb-2">
-                  <input
-                    type="number"
-                    placeholder="Min"
-                    value={minPrice}
-                    onChange={(e) => setMinPrice(e.target.value)}
-                    className="w-full text-xs border border-gray-200 rounded-sm py-1.5 px-2.5 bg-white"
-                  />
-                  <input
-                    type="number"
-                    placeholder="Max"
-                    value={maxPrice}
-                    onChange={(e) => setMaxPrice(e.target.value)}
-                    className="w-full text-xs border border-gray-200 rounded-sm py-1.5 px-2.5 bg-white"
-                  />
-                </div>
-                <button
-                  onClick={fetchResults}
-                  className="w-full py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-sm transition-colors"
-                >
-                  Apply Price
-                </button>
-              </div>
-
-              {/* Availability Filter */}
-              <div className="mb-6">
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Availability</label>
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-gray-700">
-                  <input
-                    type="checkbox"
-                    checked={inStockOnly}
-                    onChange={(e) => setInStockOnly(e.target.checked)}
-                    className="rounded text-green-800 focus:ring-green-800"
-                  />
-                  <span>In Stock Only</span>
-                </label>
-              </div>
-
-              {/* Rating Filter */}
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Customer Rating</label>
-                <div className="space-y-1.5">
-                  {[4, 3, 2, 1].map((r) => (
-                    <button
-                      key={r}
-                      onClick={() => setMinRating(minRating === r.toString() ? "0" : r.toString())}
-                      className={`w-full flex items-center justify-between text-xs p-1.5 rounded-sm transition-colors ${
-                        minRating === r.toString() ? "bg-amber-50 text-amber-900 font-bold" : "hover:bg-gray-50 text-gray-600"
-                      }`}
-                    >
-                      <div className="flex items-center">
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 mr-1.5" />
-                        <span>{r} Stars & Above</span>
-                      </div>
-                      {minRating === r.toString() && <Check className="w-3.5 h-3.5 text-amber-700" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              {renderFilterControls(false)}
             </div>
           </div>
 

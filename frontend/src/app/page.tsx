@@ -23,7 +23,14 @@ import {
   Dumbbell,
   HeartPulse,
   Wrench,
-  Car
+  Car,
+  Menu,
+  X,
+  Heart,
+  Store,
+  ChevronRight,
+  Package,
+  LogOut
 } from "lucide-react";
 import { useAuthStore } from "@/store/useAuthStore";
 import api from "@/lib/api";
@@ -49,6 +56,18 @@ export default function StorefrontPage() {
   const router = useRouter();
 
   const [cartCount, setCartCount] = useState(0);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (mobileDrawerOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileDrawerOpen]);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -103,6 +122,225 @@ export default function StorefrontPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-sans text-gray-900 w-full overflow-x-hidden">
+      {/* Mobile Navigation Drawer Backdrop */}
+      {mobileDrawerOpen && (
+        <div 
+          onClick={() => setMobileDrawerOpen(false)}
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 md:hidden transition-opacity duration-300"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Mobile Navigation Slide-over Drawer */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-[85%] max-w-sm bg-white shadow-2xl transition-transform duration-300 ease-in-out md:hidden flex flex-col ${
+          mobileDrawerOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+        aria-label="Mobile Navigation"
+      >
+        {/* Drawer Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-gray-50/80">
+          <Link 
+            href="/" 
+            onClick={() => setMobileDrawerOpen(false)}
+            className="text-2xl font-black tracking-tight text-green-800 flex items-center gap-1.5"
+          >
+            <span>ZAARVE.</span>
+          </Link>
+          <button 
+            type="button"
+            onClick={() => setMobileDrawerOpen(false)}
+            className="p-1.5 text-gray-500 hover:text-gray-900 rounded-sm hover:bg-gray-200/60 transition-colors"
+            aria-label="Close menu"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Drawer Body (Scrollable) */}
+        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-6">
+          {/* User Auth Card */}
+          <div className="bg-green-50/80 border border-green-100 rounded-md p-3.5">
+            {isAuthenticated ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-green-800 text-white font-bold flex items-center justify-center shrink-0">
+                    {user?.firstName?.[0] || "U"}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-gray-900 truncate">
+                      {user?.firstName} {user?.lastName}
+                    </p>
+                    <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+                    <span className="inline-block mt-0.5 px-2 py-0.5 text-[10px] font-semibold bg-green-200 text-green-900 rounded-full uppercase">
+                      {user?.role || "CUSTOMER"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-green-200/60 text-xs font-semibold">
+                  <Link
+                    href={user?.role === 'ADMIN' ? '/admin' : user?.role === 'SELLER' ? '/seller' : '/profile'}
+                    onClick={() => setMobileDrawerOpen(false)}
+                    className="flex items-center justify-center gap-1.5 py-1.5 px-2 bg-white rounded border border-green-200 text-green-900 hover:bg-green-100/50"
+                  >
+                    <User className="h-3.5 w-3.5" />
+                    <span>My Account</span>
+                  </Link>
+                  <Link
+                    href="/profile/orders"
+                    onClick={() => setMobileDrawerOpen(false)}
+                    className="flex items-center justify-center gap-1.5 py-1.5 px-2 bg-white rounded border border-green-200 text-green-900 hover:bg-green-100/50"
+                  >
+                    <Package className="h-3.5 w-3.5" />
+                    <span>My Orders</span>
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <p className="text-xs font-medium text-gray-600 mb-2.5">
+                  Sign in for personalized shopping and order tracking
+                </p>
+                <div className="flex gap-2">
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileDrawerOpen(false)}
+                    className="flex-1 text-center py-2 px-3 bg-green-800 text-white rounded font-bold text-xs hover:bg-green-900 transition-colors"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setMobileDrawerOpen(false)}
+                    className="flex-1 text-center py-2 px-3 bg-white text-green-900 border border-green-800 rounded font-bold text-xs hover:bg-green-50 transition-colors"
+                  >
+                    Register
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Sell on ZAARVE Highlight */}
+          <Link
+            href="/seller"
+            onClick={() => setMobileDrawerOpen(false)}
+            className="flex items-center justify-between p-3 bg-gradient-to-r from-green-800 to-green-900 text-white rounded-md shadow-xs hover:opacity-95 transition-opacity"
+          >
+            <div className="flex items-center gap-2.5">
+              <Store className="h-5 w-5 text-green-300" />
+              <div>
+                <p className="text-xs font-bold">Sell on ZAARVE</p>
+                <p className="text-[11px] text-green-200">Open your store & reach buyers</p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-green-300" />
+          </Link>
+
+          {/* Quick Actions */}
+          <div className="space-y-1">
+            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-1">Quick Links</p>
+            <Link
+              href="/cart"
+              onClick={() => setMobileDrawerOpen(false)}
+              className="flex items-center justify-between py-2 px-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-sm transition-colors"
+            >
+              <div className="flex items-center gap-2.5">
+                <ShoppingCart className="h-4 w-4 text-green-800" />
+                <span>My Cart</span>
+              </div>
+              {cartCount > 0 && (
+                <span className="bg-green-800 text-white text-xs px-2 py-0.5 rounded-full font-bold">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+            <Link
+              href="/wishlist"
+              onClick={() => setMobileDrawerOpen(false)}
+              className="flex items-center gap-2.5 py-2 px-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-sm transition-colors"
+            >
+              <Heart className="h-4 w-4 text-green-800" />
+              <span>Saved Wishlist</span>
+            </Link>
+            <Link
+              href="/info?tab=guarantee"
+              onClick={() => setMobileDrawerOpen(false)}
+              className="flex items-center gap-2.5 py-2 px-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-sm transition-colors"
+            >
+              <ShieldCheck className="h-4 w-4 text-green-800" />
+              <span>Money Back Guarantee</span>
+            </Link>
+            <Link
+              href="/info?tab=shipping"
+              onClick={() => setMobileDrawerOpen(false)}
+              className="flex items-center gap-2.5 py-2 px-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-sm transition-colors"
+            >
+              <Truck className="h-4 w-4 text-green-800" />
+              <span>Shipping & Delivery</span>
+            </Link>
+            <Link
+              href="/info?tab=contact"
+              onClick={() => setMobileDrawerOpen(false)}
+              className="flex items-center gap-2.5 py-2 px-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-sm transition-colors"
+            >
+              <Sparkles className="h-4 w-4 text-green-800" />
+              <span>Help & Support</span>
+            </Link>
+          </div>
+
+          {/* Categories Section */}
+          <div className="space-y-1">
+            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-1">Shop by Category</p>
+            <div className="space-y-0.5">
+              <Link
+                href="/search"
+                onClick={() => setMobileDrawerOpen(false)}
+                className="flex items-center justify-between py-2 px-2.5 text-xs font-bold text-green-900 hover:bg-green-50 rounded-sm transition-colors"
+              >
+                <span>All Departments</span>
+                <ChevronRight className="h-3.5 w-3.5 text-gray-400" />
+              </Link>
+              {categories.map((cat) => {
+                const IconComponent = CATEGORY_ICONS[cat.name] || Tag;
+                return (
+                  <Link
+                    key={cat.id}
+                    href={`/search?categoryId=${cat.id}&category=${encodeURIComponent(cat.name)}`}
+                    onClick={() => setMobileDrawerOpen(false)}
+                    className="flex items-center justify-between py-2 px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-100 rounded-sm transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5 truncate">
+                      <IconComponent className="h-3.5 w-3.5 text-green-800 shrink-0" />
+                      <span className="truncate">{cat.name}</span>
+                    </div>
+                    <ChevronRight className="h-3.5 w-3.5 text-gray-300 shrink-0" />
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Drawer Footer */}
+        {isAuthenticated && (
+          <div className="p-4 border-t border-gray-100 bg-gray-50">
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                setMobileDrawerOpen(false);
+                router.push('/login');
+              }}
+              className="flex items-center justify-center gap-2 w-full py-2 px-3 text-xs font-bold text-red-600 bg-white border border-red-200 rounded hover:bg-red-50 transition-colors"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        )}
+      </aside>
       {/* Top Utility Nav */}
       <div className="border-b border-gray-200 text-xs bg-gray-50/70">
         <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center py-1 sm:h-8 sm:py-0 gap-2">
@@ -142,9 +380,19 @@ export default function StorefrontPage() {
         <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center gap-2.5 sm:gap-3 md:gap-6">
           {/* Logo & Mobile Nav */}
           <div className="w-full md:w-auto flex items-center justify-between">
-            <Link href="/" className="text-2xl md:text-3xl font-black tracking-tighter text-green-800 shrink-0">
-              ZAARVE.
-            </Link>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(true)}
+                className="md:hidden p-1.5 -ml-1 text-gray-700 hover:text-green-800 hover:bg-gray-100 rounded-sm focus:outline-none transition-colors"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="h-6 w-6" />
+              </button>
+              <Link href="/" className="text-2xl md:text-3xl font-black tracking-tighter text-green-800 shrink-0">
+                ZAARVE.
+              </Link>
+            </div>
             
             <div className="flex items-center gap-3 md:hidden">
               <Link href={user?.role === 'ADMIN' ? '/admin' : user?.role === 'SELLER' ? '/seller' : '/profile'} className="p-1.5 text-gray-700 hover:text-green-800">

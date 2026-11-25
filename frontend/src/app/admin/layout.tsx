@@ -41,6 +41,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   }, [isAuthenticated, user, router]);
 
+  useEffect(() => {
+    if (isSidebarOpen && typeof window !== "undefined" && window.innerWidth < 1024) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isSidebarOpen]);
+
   if (!mounted || !isAuthenticated || user?.role !== "ADMIN") return null;
 
   const handleLogout = () => {
