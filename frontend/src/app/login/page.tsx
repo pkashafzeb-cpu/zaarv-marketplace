@@ -27,6 +27,22 @@ export default function LoginPage() {
   const router = useRouter();
   const setAuth = useAuthStore((state) => state.setAuth);
 
+  const [sessionExpiredNotice, setSessionExpiredNotice] = useState(false);
+  const [redirectPath, setRedirectPath] = useState("");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("expired") === "1") {
+        setSessionExpiredNotice(true);
+      }
+      const red = params.get("redirect");
+      if (red && red.startsWith("/") && !red.startsWith("//")) {
+        setRedirectPath(red);
+      }
+    }
+  }, []);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -42,9 +58,15 @@ export default function LoginPage() {
         const { user, token } = res.data.data;
         setAuth(user, token);
         
-        if (user.role === "ADMIN") router.push("/admin");
-        else if (user.role === "SELLER") router.push("/seller");
-        else router.push("/");
+        if (redirectPath) {
+          router.push(redirectPath);
+        } else if (user.role === "ADMIN") {
+          router.push("/admin");
+        } else if (user.role === "SELLER") {
+          router.push("/seller");
+        } else {
+          router.push("/");
+        }
       }
     } catch (err: any) {
       if (err.response?.data?.error) {
@@ -147,6 +169,13 @@ export default function LoginPage() {
               </Link>
             </p>
           </div>
+
+          {sessionExpiredNotice && (
+            <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-900 rounded-sm text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>Your previous session has expired. Please sign in again to continue.</span>
+            </div>
+          )}
 
           <form className="mt-8 space-y-6" onSubmit={handleLogin}>
             {error && (

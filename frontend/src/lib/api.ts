@@ -40,18 +40,22 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
-    if (status === 401 || status === 403) {
+    if (status === 401) {
       if (typeof window !== 'undefined') {
-        const publicPages = ['/', '/login', '/register', '/search', '/info'];
-        const isProductDetail = window.location.pathname.startsWith('/product/');
-        const isPublicPage = publicPages.includes(window.location.pathname) || isProductDetail;
-
-        // Only redirect to /login on 401 if the user is on a protected route
-        if (status === 401 && !isPublicPage) {
+        // Clear dead / invalid token immediately so client state is not out-of-sync
+        try {
           localStorage.removeItem('auth-storage');
-          window.location.href = '/login';
+        } catch (e) {}
+
+        const currentPath = window.location.pathname;
+        const isAuthPage = currentPath === '/login' || currentPath === '/register';
+
+        // If an authenticated request was rejected with 401 on any non-auth page,
+        // redirect user cleanly to /login with their return destination
+        if (!isAuthPage && error.config?.headers?.Authorization) {
+          const fullPath = window.location.pathname + window.location.search;
+          window.location.href = `/login?redirect=${encodeURIComponent(fullPath)}&expired=1`;
         }
-        // For 403, don't redirect — let the calling page handle it silently
       }
     }
     return Promise.reject(error);

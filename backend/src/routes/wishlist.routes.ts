@@ -9,10 +9,10 @@ import { requireAuth, requireRole } from '../middleware/auth.middleware';
 
 const router = Router();
 
-// Wishlist is customer-focused
-router.get('/', requireAuth, requireRole(['CUSTOMER']), getWishlist);
-router.post('/add', requireAuth, requireRole(['CUSTOMER']), addToWishlist);
-router.delete('/:productId', requireAuth, requireRole(['CUSTOMER']), removeFromWishlist);
-router.get('/check/:productId', requireAuth, requireRole(['CUSTOMER']), checkWishlistStatus);
+// Wishlist is available for any authenticated user
+router.get('/', requireAuth, requireRole(['CUSTOMER', 'SELLER', 'ADMIN']), getWishlist);
+router.post('/add', requireAuth, requireRole(['CUSTOMER', 'SELLER', 'ADMIN']), addToWishlist);
+router.delete('/:productId', requireAuth, requireRole(['CUSTOMER', 'SELLER', 'ADMIN']), removeFromWishlist);
+router.get('/check/:productId', requireAuth, requireRole(['CUSTOMER', 'SELLER', 'ADMIN']), checkWishlistStatus);
 
 export default router;

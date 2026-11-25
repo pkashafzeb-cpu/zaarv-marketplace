@@ -21,7 +21,7 @@ const CONDITION_LABELS: Record<string, { label: string; color: string }> = {
 export default function ProductDetailPage() {
   const { id } = useParams();
   const router = useRouter();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, logout } = useAuthStore();
 
   const [product, setProduct] = useState<any>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -67,14 +67,16 @@ export default function ProductDetailPage() {
       if (res.data.success) {
         setInWishlist(res.data.inWishlist);
       }
-    } catch (err) {
-      // Ignore
+    } catch (err: any) {
+      if (err.response?.status === 401) {
+        logout();
+      }
     }
   };
 
   const handleToggleWishlist = async () => {
     if (!isAuthenticated) {
-      router.push('/login');
+      router.push(`/login?redirect=/product/${id}`);
       return;
     }
     setWishlistLoading(true);
@@ -87,6 +89,11 @@ export default function ProductDetailPage() {
         setInWishlist(true);
       }
     } catch (err: any) {
+      if (err.response?.status === 401) {
+        logout();
+        router.push(`/login?redirect=/product/${id}&expired=1`);
+        return;
+      }
       alert(err.response?.data?.error || "Wishlist action failed");
     } finally {
       setWishlistLoading(false);
@@ -95,7 +102,7 @@ export default function ProductDetailPage() {
 
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
-      router.push('/login');
+      router.push(`/login?redirect=/product/${id}`);
       return;
     }
 
@@ -110,6 +117,11 @@ export default function ProductDetailPage() {
         setTimeout(() => setCartSuccess(false), 3000);
       }
     } catch (err: any) {
+      if (err.response?.status === 401) {
+        logout();
+        router.push(`/login?redirect=/product/${id}&expired=1`);
+        return;
+      }
       if (err?.response?.status === 403) {
         alert("Only customers can add items to cart. Please log in with a customer account.");
       } else {

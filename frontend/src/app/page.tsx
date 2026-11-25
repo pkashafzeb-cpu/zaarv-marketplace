@@ -286,9 +286,25 @@ export default function StorefrontPage() {
       } catch (err) {}
     };
 
+    const fetchUserWishlist = async () => {
+      if (!isAuthenticated) return;
+      try {
+        const res = await api.get('/wishlist');
+        if (res.data.success && Array.isArray(res.data.data)) {
+          const ids = new Set<string>(res.data.data.map((item: any) => item.productId));
+          setWishlist(ids);
+        }
+      } catch (err: any) {
+        if (err.response?.status === 401) {
+          logout();
+        }
+      }
+    };
+
     fetchProducts();
     fetchCategories();
     fetchCartCount();
+    fetchUserWishlist();
   }, [isAuthenticated, user?.role]);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -300,15 +316,45 @@ export default function StorefrontPage() {
     }
   };
 
-  const toggleWishlist = (productId: string, e: React.MouseEvent) => {
+  const toggleWishlist = async (productId: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if (!isAuthenticated) {
+      router.push('/login?redirect=/');
+      return;
+    }
+
+    const isCurrentlyWishlisted = wishlist.has(productId);
+
+    // Optimistic UI update
     setWishlist(prev => {
       const next = new Set(prev);
-      if (next.has(productId)) next.delete(productId);
+      if (isCurrentlyWishlisted) next.delete(productId);
       else next.add(productId);
       return next;
     });
+
+    try {
+      if (isCurrentlyWishlisted) {
+        await api.delete(`/wishlist/${productId}`);
+      } else {
+        await api.post('/wishlist/add', { productId });
+      }
+    } catch (err: any) {
+      // Revert optimistic update on error
+      setWishlist(prev => {
+        const next = new Set(prev);
+        if (isCurrentlyWishlisted) next.add(productId);
+        else next.delete(productId);
+        return next;
+      });
+
+      if (err.response?.status === 401) {
+        logout();
+        router.push('/login?redirect=/&expired=1');
+      }
+    }
   };
 
   const scrollCollections = (direction: 'left' | 'right') => {

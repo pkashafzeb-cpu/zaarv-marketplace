@@ -17,7 +17,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export default function WishlistPage() {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, logout } = useAuthStore();
   const router = useRouter();
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -27,7 +27,7 @@ export default function WishlistPage() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      router.push('/login');
+      router.push('/login?redirect=/wishlist');
       return;
     }
     fetchWishlist();
@@ -41,6 +41,11 @@ export default function WishlistPage() {
         setItems(res.data.data);
       }
     } catch (err: any) {
+      if (err.response?.status === 401) {
+        logout();
+        router.push('/login?redirect=/wishlist&expired=1');
+        return;
+      }
       setError("Failed to load your wishlist.");
     } finally {
       setLoading(false);
@@ -57,6 +62,11 @@ export default function WishlistPage() {
         setTimeout(() => setNotification(""), 3000);
       }
     } catch (err: any) {
+      if (err.response?.status === 401) {
+        logout();
+        router.push('/login?redirect=/wishlist&expired=1');
+        return;
+      }
       alert(err.response?.data?.error || "Failed to remove item.");
     } finally {
       setActionLoading(prev => ({ ...prev, [productId]: false }));
