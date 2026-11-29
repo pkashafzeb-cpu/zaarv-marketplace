@@ -52,75 +52,42 @@ import {
 import { useAuthStore } from "@/store/useAuthStore";
 import api from "@/lib/api";
 
-const CATEGORY_THEMES: Record<string, { 
-  icon: any; 
-  bg: string; 
-  text: string; 
-  border: string;
-  badgeBg: string;
-}> = {
-  "Clothing & Apparel": { 
-    icon: Shirt, 
-    bg: "bg-violet-50 group-hover:bg-violet-600", 
-    text: "text-violet-600 group-hover:text-white", 
-    border: "group-hover:border-violet-300",
-    badgeBg: "bg-violet-100/70 text-violet-700" 
+const CATEGORY_EDITORIAL_DATA: Record<string, { image: string; tagline: string }> = {
+  "Clothing & Apparel": {
+    image: "https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=700&auto=format&fit=crop&q=80",
+    tagline: "Artisanal & Tailored Wear"
   },
-  "Handicrafts": { 
-    icon: Gem, 
-    bg: "bg-amber-50 group-hover:bg-amber-600", 
-    text: "text-amber-600 group-hover:text-white", 
-    border: "group-hover:border-amber-300",
-    badgeBg: "bg-amber-100/70 text-amber-700" 
+  "Handicrafts": {
+    image: "https://images.unsplash.com/photo-1590736969955-71cc94801759?w=700&auto=format&fit=crop&q=80",
+    tagline: "Handmade Pottery & Weaving"
   },
-  "Electronics": { 
-    icon: Laptop, 
-    bg: "bg-blue-50 group-hover:bg-blue-600", 
-    text: "text-blue-600 group-hover:text-white", 
-    border: "group-hover:border-blue-300",
-    badgeBg: "bg-blue-100/70 text-blue-700" 
+  "Electronics": {
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700&auto=format&fit=crop&q=80",
+    tagline: "Audio, Gear & Tech"
   },
-  "Motors": { 
-    icon: Car, 
-    bg: "bg-slate-100 group-hover:bg-slate-800", 
-    text: "text-slate-700 group-hover:text-white", 
-    border: "group-hover:border-slate-400",
-    badgeBg: "bg-slate-200/70 text-slate-700" 
+  "Motors": {
+    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=700&auto=format&fit=crop&q=80",
+    tagline: "Automotive & Motor Parts"
   },
-  "Fashion": { 
-    icon: Sparkles, 
-    bg: "bg-pink-50 group-hover:bg-pink-600", 
-    text: "text-pink-600 group-hover:text-white", 
-    border: "group-hover:border-pink-300",
-    badgeBg: "bg-pink-100/70 text-pink-700" 
+  "Fashion": {
+    image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=700&auto=format&fit=crop&q=80",
+    tagline: "Designer Accessories & Style"
   },
-  "Collectibles and Art": { 
-    icon: Palette, 
-    bg: "bg-purple-50 group-hover:bg-purple-600", 
-    text: "text-purple-600 group-hover:text-white", 
-    border: "group-hover:border-purple-300",
-    badgeBg: "bg-purple-100/70 text-purple-700" 
+  "Collectibles and Art": {
+    image: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=700&auto=format&fit=crop&q=80",
+    tagline: "Fine Art & Antiquities"
   },
-  "Sports": { 
-    icon: Dumbbell, 
-    bg: "bg-emerald-50 group-hover:bg-emerald-600", 
-    text: "text-emerald-600 group-hover:text-white", 
-    border: "group-hover:border-emerald-300",
-    badgeBg: "bg-emerald-100/70 text-emerald-700" 
+  "Sports": {
+    image: "https://images.unsplash.com/photo-1517649763962-0c623266ddc0?w=700&auto=format&fit=crop&q=80",
+    tagline: "Athletic & Fitness Gear"
   },
-  "Health & Beauty": { 
-    icon: HeartPulse, 
-    bg: "bg-teal-50 group-hover:bg-teal-600", 
-    text: "text-teal-600 group-hover:text-white", 
-    border: "group-hover:border-teal-300",
-    badgeBg: "bg-teal-100/70 text-teal-700" 
+  "Health & Beauty": {
+    image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=700&auto=format&fit=crop&q=80",
+    tagline: "Botanical Skincare & Wellness"
   },
-  "Industrial equipment": { 
-    icon: Wrench, 
-    bg: "bg-orange-50 group-hover:bg-orange-600", 
-    text: "text-orange-600 group-hover:text-white", 
-    border: "group-hover:border-orange-300",
-    badgeBg: "bg-orange-100/70 text-orange-700" 
+  "Industrial equipment": {
+    image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=700&auto=format&fit=crop&q=80",
+    tagline: "Precision Tools & Machinery"
   },
 };
 
@@ -837,41 +804,60 @@ export default function StorefrontPage() {
             </div>
           </div>
 
-          {/* Dynamic Category Cards Grid */}
+          {/* Dynamic Category Showcase Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
             {categories.map((cat) => {
-              const theme = CATEGORY_THEMES[cat.name] || {
-                icon: Tag,
-                bg: "bg-emerald-50 group-hover:bg-[#133825]",
-                text: "text-[#133825] group-hover:text-white",
-                border: "group-hover:border-[#133825]",
-                badgeBg: "bg-gray-100 text-gray-700"
+              const editorial = CATEGORY_EDITORIAL_DATA[cat.name] || {
+                image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&auto=format&fit=crop&q=80",
+                tagline: "Verified Goods"
               };
-              const IconComponent = theme.icon;
+
+              // If a seller has uploaded a product in this category with an image, feature real uploaded goods
+              const productWithImage = products.find(
+                (p) => (p.categoryId === cat.id || p.category?.id === cat.id) && p.images && p.images.length > 0
+              );
+              const coverImage = productWithImage ? getProductImage(productWithImage) || editorial.image : editorial.image;
               const count = products.filter(p => p.categoryId === cat.id || p.category?.id === cat.id).length;
 
               return (
                 <Link
                   key={cat.id}
                   href={`/search?categoryId=${cat.id}&category=${encodeURIComponent(cat.name)}`}
-                  className={`group bg-white rounded-xl p-4 sm:p-5 border border-gray-200 shadow-2xs hover:shadow-lg ${theme.border} transition-all duration-300 flex flex-col justify-between`}
+                  className="group relative flex flex-col overflow-hidden rounded-2xl bg-gray-900 border border-gray-200/90 shadow-xs hover:shadow-xl hover:border-[#133825] transition-all duration-500 ease-out"
                 >
-                  <div className="flex items-start justify-between mb-3.5">
-                    <div className={`w-12 h-12 rounded-xl ${theme.bg} ${theme.text} flex items-center justify-center transition-all duration-300 shadow-2xs group-hover:scale-105`}>
-                      <IconComponent className="w-6 h-6 stroke-[2]" />
-                    </div>
-                    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${theme.badgeBg}`}>
-                      {count} {count === 1 ? 'item' : 'items'}
-                    </span>
-                  </div>
+                  {/* Visual Stage */}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-950">
+                    <img
+                      src={coverImage}
+                      alt={cat.name}
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = editorial.image;
+                      }}
+                      className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-110 filter brightness-[0.88] group-hover:brightness-100"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/5 transition-opacity group-hover:opacity-90" />
 
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-bold text-gray-900 group-hover:text-[#133825] transition-colors line-clamp-1 mb-1">
-                      {cat.name}
-                    </h3>
-                    <p className="text-[11px] text-gray-500 line-clamp-2 leading-relaxed">
-                      {cat.description || "Browse verified independent merchant listings in this department."}
-                    </p>
+                    {/* Active inventory pill: ONLY when items exist */}
+                    {count > 0 && (
+                      <span className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-bold text-white border border-white/20 shadow-xs">
+                        <span className="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse" />
+                        {count} {count === 1 ? 'item' : 'items'}
+                      </span>
+                    )}
+
+                    {/* Bottom Content Overlay */}
+                    <div className="absolute bottom-0 inset-x-0 p-3.5 sm:p-4.5 flex flex-col justify-end text-white">
+                      <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-lime-400/95 mb-0.5 line-clamp-1 drop-shadow-xs">
+                        {editorial.tagline}
+                      </p>
+                      <h3 className="text-sm sm:text-base font-extrabold text-white tracking-tight leading-snug line-clamp-1 group-hover:text-lime-300 transition-colors drop-shadow-sm">
+                        {cat.name}
+                      </h3>
+                      <div className="mt-1.5 sm:mt-2 flex items-center gap-1 text-[11px] font-bold text-gray-200 group-hover:text-white transition-colors">
+                        <span>Explore</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-lime-400 transition-transform duration-300 group-hover:translate-x-1" />
+                      </div>
+                    </div>
                   </div>
                 </Link>
               );
