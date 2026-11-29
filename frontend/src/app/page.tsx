@@ -16,6 +16,12 @@ import {
   Tag,
   Clock,
   CheckCircle,
+  CheckCircle2,
+  BadgeCheck,
+  PackageCheck,
+  Lock,
+  RotateCcw,
+  Award,
   Gem,
   Shirt,
   Laptop,
@@ -46,6 +52,78 @@ import {
 import { useAuthStore } from "@/store/useAuthStore";
 import api from "@/lib/api";
 
+const CATEGORY_THEMES: Record<string, { 
+  icon: any; 
+  bg: string; 
+  text: string; 
+  border: string;
+  badgeBg: string;
+}> = {
+  "Clothing & Apparel": { 
+    icon: Shirt, 
+    bg: "bg-violet-50 group-hover:bg-violet-600", 
+    text: "text-violet-600 group-hover:text-white", 
+    border: "group-hover:border-violet-300",
+    badgeBg: "bg-violet-100/70 text-violet-700" 
+  },
+  "Handicrafts": { 
+    icon: Gem, 
+    bg: "bg-amber-50 group-hover:bg-amber-600", 
+    text: "text-amber-600 group-hover:text-white", 
+    border: "group-hover:border-amber-300",
+    badgeBg: "bg-amber-100/70 text-amber-700" 
+  },
+  "Electronics": { 
+    icon: Laptop, 
+    bg: "bg-blue-50 group-hover:bg-blue-600", 
+    text: "text-blue-600 group-hover:text-white", 
+    border: "group-hover:border-blue-300",
+    badgeBg: "bg-blue-100/70 text-blue-700" 
+  },
+  "Motors": { 
+    icon: Car, 
+    bg: "bg-slate-100 group-hover:bg-slate-800", 
+    text: "text-slate-700 group-hover:text-white", 
+    border: "group-hover:border-slate-400",
+    badgeBg: "bg-slate-200/70 text-slate-700" 
+  },
+  "Fashion": { 
+    icon: Sparkles, 
+    bg: "bg-pink-50 group-hover:bg-pink-600", 
+    text: "text-pink-600 group-hover:text-white", 
+    border: "group-hover:border-pink-300",
+    badgeBg: "bg-pink-100/70 text-pink-700" 
+  },
+  "Collectibles and Art": { 
+    icon: Palette, 
+    bg: "bg-purple-50 group-hover:bg-purple-600", 
+    text: "text-purple-600 group-hover:text-white", 
+    border: "group-hover:border-purple-300",
+    badgeBg: "bg-purple-100/70 text-purple-700" 
+  },
+  "Sports": { 
+    icon: Dumbbell, 
+    bg: "bg-emerald-50 group-hover:bg-emerald-600", 
+    text: "text-emerald-600 group-hover:text-white", 
+    border: "group-hover:border-emerald-300",
+    badgeBg: "bg-emerald-100/70 text-emerald-700" 
+  },
+  "Health & Beauty": { 
+    icon: HeartPulse, 
+    bg: "bg-teal-50 group-hover:bg-teal-600", 
+    text: "text-teal-600 group-hover:text-white", 
+    border: "group-hover:border-teal-300",
+    badgeBg: "bg-teal-100/70 text-teal-700" 
+  },
+  "Industrial equipment": { 
+    icon: Wrench, 
+    bg: "bg-orange-50 group-hover:bg-orange-600", 
+    text: "text-orange-600 group-hover:text-white", 
+    border: "group-hover:border-orange-300",
+    badgeBg: "bg-orange-100/70 text-orange-700" 
+  },
+};
+
 const CATEGORY_ICONS: Record<string, any> = {
   "Clothing & Apparel": Shirt,
   "Handicrafts": Gem,
@@ -63,6 +141,7 @@ const HOW_IT_WORKS_STEPS = [
     step: "STEP 01",
     title: "Browse & Select",
     subtitle: "Direct Independent Makers",
+    icon: BadgeCheck,
     desc: "Discover authentic goods directly from verified independent artisans, workshops, and manufacturers worldwide.",
     details: ["Verified seller KYC profiles", "Real product specifications & variant options", "Transparent pricing with no hidden markups"]
   },
@@ -70,6 +149,7 @@ const HOW_IT_WORKS_STEPS = [
     step: "STEP 02",
     title: "Escrow Checkout",
     subtitle: "Automated Payment Protection",
+    icon: ShieldCheck,
     desc: "Your payment is held safely in escrow and is never released to the merchant until you receive and verify your order.",
     details: ["Encrypted checkout processing", "Multi-seller order separation", "Funds released only upon confirmed delivery"]
   },
@@ -77,6 +157,7 @@ const HOW_IT_WORKS_STEPS = [
     step: "STEP 03",
     title: "Tracked Delivery",
     subtitle: "Milestones & 14-Day Guarantee",
+    icon: PackageCheck,
     desc: "Track every step of the transit to your doorstep. Inspect your item with a full 14-day dispute resolution window.",
     details: ["Live courier milestone tracking", "14-day automated dispute arbitration", "Guaranteed refund if item does not match"]
   }
@@ -677,6 +758,62 @@ export default function StorefrontPage() {
         </div>
       </section>
 
+      {/* ── Verified Buyer & Seller Protection Ribbon ── */}
+      <section className="bg-white border-b border-gray-200 py-6" aria-label="Buyer Protection Guarantees">
+        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
+            <div className="flex items-start gap-3 p-3.5 rounded-xl bg-[#fbfbfa] border border-gray-100 hover:border-gray-300 transition-colors shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100">
+                <ShieldCheck className="w-5 h-5 text-emerald-600" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-xs font-bold text-gray-900 flex items-center gap-1">
+                  100% Escrow Safe
+                  <BadgeCheck className="w-3.5 h-3.5 text-emerald-600 fill-emerald-100 shrink-0" />
+                </h4>
+                <p className="text-[11px] text-gray-500 mt-0.5 leading-tight">Payment held until delivery inspected</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3.5 rounded-xl bg-[#fbfbfa] border border-gray-100 hover:border-gray-300 transition-colors shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0 border border-blue-100">
+                <BadgeCheck className="w-5 h-5 text-blue-600 fill-blue-100" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-xs font-bold text-gray-900 flex items-center gap-1">
+                  KYC Verified Sellers
+                </h4>
+                <p className="text-[11px] text-gray-500 mt-0.5 leading-tight">Government ID & merchant registration vetted</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3.5 rounded-xl bg-[#fbfbfa] border border-gray-100 hover:border-gray-300 transition-colors shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 border border-indigo-100">
+                <PackageCheck className="w-5 h-5 text-indigo-600" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-xs font-bold text-gray-900 flex items-center gap-1">
+                  Tracked Milestones
+                </h4>
+                <p className="text-[11px] text-gray-500 mt-0.5 leading-tight">Real-time courier checkpoints to doorstep</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-3.5 rounded-xl bg-[#fbfbfa] border border-gray-100 hover:border-gray-300 transition-colors shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-100">
+                <RotateCcw className="w-5 h-5 text-amber-600" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-xs font-bold text-gray-900 flex items-center gap-1">
+                  14-Day Guarantee
+                </h4>
+                <p className="text-[11px] text-gray-500 mt-0.5 leading-tight">Hassle-free dispute arbitration & refunds</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── 2. Real Categories Showcase (From Database) ── */}
       <section className="py-14 sm:py-20 bg-[#f9f7f1] border-b border-gray-200" aria-labelledby="departments-title">
         <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -703,20 +840,27 @@ export default function StorefrontPage() {
           {/* Dynamic Category Cards Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
             {categories.map((cat) => {
-              const IconComponent = CATEGORY_ICONS[cat.name] || Tag;
+              const theme = CATEGORY_THEMES[cat.name] || {
+                icon: Tag,
+                bg: "bg-emerald-50 group-hover:bg-[#133825]",
+                text: "text-[#133825] group-hover:text-white",
+                border: "group-hover:border-[#133825]",
+                badgeBg: "bg-gray-100 text-gray-700"
+              };
+              const IconComponent = theme.icon;
               const count = products.filter(p => p.categoryId === cat.id || p.category?.id === cat.id).length;
 
               return (
                 <Link
                   key={cat.id}
                   href={`/search?categoryId=${cat.id}&category=${encodeURIComponent(cat.name)}`}
-                  className="group bg-white rounded-xl p-4 sm:p-5 border border-gray-200 shadow-xs hover:shadow-md hover:border-[#133825] transition-all flex flex-col justify-between"
+                  className={`group bg-white rounded-xl p-4 sm:p-5 border border-gray-200 shadow-2xs hover:shadow-lg ${theme.border} transition-all duration-300 flex flex-col justify-between`}
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="w-10 h-10 rounded-lg bg-[#edf2e9] text-[#133825] group-hover:bg-[#133825] group-hover:text-white flex items-center justify-center transition-colors">
-                      <IconComponent className="w-5 h-5" />
+                  <div className="flex items-start justify-between mb-3.5">
+                    <div className={`w-12 h-12 rounded-xl ${theme.bg} ${theme.text} flex items-center justify-center transition-all duration-300 shadow-2xs group-hover:scale-105`}>
+                      <IconComponent className="w-6 h-6 stroke-[2]" />
                     </div>
-                    <span className="text-[10px] font-semibold text-gray-400 bg-gray-50 px-2 py-0.5 rounded-full border border-gray-100">
+                    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${theme.badgeBg}`}>
                       {count} {count === 1 ? 'item' : 'items'}
                     </span>
                   </div>
@@ -725,7 +869,7 @@ export default function StorefrontPage() {
                     <h3 className="text-xs sm:text-sm font-bold text-gray-900 group-hover:text-[#133825] transition-colors line-clamp-1 mb-1">
                       {cat.name}
                     </h3>
-                    <p className="text-[11px] text-gray-500 line-clamp-2">
+                    <p className="text-[11px] text-gray-500 line-clamp-2 leading-relaxed">
                       {cat.description || "Browse verified independent merchant listings in this department."}
                     </p>
                   </div>
@@ -796,8 +940,11 @@ export default function StorefrontPage() {
                         />
                       ) : (
                         <div className="flex flex-col items-center justify-center text-gray-300">
-                          <IconComponent className="w-12 h-12 text-gray-300 mb-1" />
-                          <span className="text-[10px] text-gray-400 uppercase font-semibold">Verified Listing</span>
+                          <IconComponent className="w-12 h-12 text-gray-300 mb-1.5" />
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/80">
+                            <BadgeCheck className="w-3 h-3 text-emerald-600 fill-emerald-100" />
+                            Verified Listing
+                          </span>
                         </div>
                       )}
                       
@@ -837,9 +984,14 @@ export default function StorefrontPage() {
                         <h3 className="text-xs sm:text-sm font-bold text-gray-900 group-hover:text-[#133825] transition-colors line-clamp-2 mb-1">
                           {product.title}
                         </h3>
-                        <p className="text-[11px] text-gray-500 line-clamp-1 mb-2">
-                          {product.seller?.store?.name ? `Store: ${product.seller.store.name}` : (product.brand ? `Brand: ${product.brand}` : "Verified Seller")}
-                        </p>
+                        <div className="flex items-center gap-1.5 text-[11px] text-gray-600 line-clamp-1 mb-2">
+                          <Store className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                          <span className="truncate">{product.seller?.store?.name || (product.brand ? `Brand: ${product.brand}` : "Independent Artisan")}</span>
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">
+                            <BadgeCheck className="w-3 h-3 text-emerald-600 fill-emerald-100" />
+                            Verified
+                          </span>
+                        </div>
                       </div>
 
                       <div className="pt-2.5 border-t border-gray-100 flex items-center justify-between">
@@ -960,16 +1112,27 @@ export default function StorefrontPage() {
               {activeStores.map((store) => (
                 <div
                   key={store.name}
-                  className="bg-white p-5 rounded-xl border border-gray-200 flex items-center gap-4 shadow-xs"
+                  className="bg-white p-5 rounded-xl border border-gray-200 flex items-center gap-4 shadow-xs hover:border-[#133825] transition-all"
                 >
-                  <div className="w-12 h-12 rounded-full bg-[#133825] text-white flex items-center justify-center font-bold text-base shrink-0">
-                    {store.name[0]}
+                  <div className="relative shrink-0">
+                    <div className="w-12 h-12 rounded-full bg-[#133825] text-white flex items-center justify-center font-bold text-base shadow-xs">
+                      {store.name[0]}
+                    </div>
+                    <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow-xs">
+                      <BadgeCheck className="w-4 h-4 text-emerald-600 fill-emerald-100" />
+                    </div>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-bold text-gray-900 truncate">{store.name}</h3>
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="text-sm font-bold text-gray-900 truncate">{store.name}</h3>
+                      <span title="Verified Merchant">
+                        <BadgeCheck className="w-4 h-4 text-emerald-600 fill-emerald-100 shrink-0" />
+                      </span>
+                    </div>
                     <p className="text-xs text-gray-500">{store.itemCount} published {store.itemCount === 1 ? 'item' : 'items'}</p>
-                    <span className="inline-block mt-1 text-[10px] text-green-700 bg-green-50 px-2 py-0.5 rounded font-semibold">
-                      KYC Verified
+                    <span className="inline-flex items-center gap-1 mt-1 text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full font-bold">
+                      <BadgeCheck className="w-3 h-3 text-emerald-600 fill-emerald-100" />
+                      KYC Verified Merchant
                     </span>
                   </div>
                   <Link
@@ -1015,43 +1178,46 @@ export default function StorefrontPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-            {HOW_IT_WORKS_STEPS.map((step) => (
-              <div
-                key={step.step}
-                className="bg-white/5 border border-white/10 rounded-xl p-6 sm:p-8 backdrop-blur-xs flex flex-col justify-between hover:bg-white/10 transition-colors"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-xs font-black tracking-widest text-lime-400">
-                      {step.step}
-                    </span>
-                    <span className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-gray-300">
-                      ✓
-                    </span>
+            {HOW_IT_WORKS_STEPS.map((step) => {
+              const StepIcon = step.icon || ShieldCheck;
+              return (
+                <div
+                  key={step.step}
+                  className="bg-white/5 border border-white/10 rounded-xl p-6 sm:p-8 backdrop-blur-xs flex flex-col justify-between hover:bg-white/10 transition-colors"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-5">
+                      <span className="text-xs font-black tracking-widest text-lime-400">
+                        {step.step}
+                      </span>
+                      <div className="w-10 h-10 rounded-xl bg-lime-400/10 border border-lime-400/25 flex items-center justify-center text-lime-400 shadow-xs">
+                        <StepIcon className="w-5 h-5 text-lime-400" />
+                      </div>
+                    </div>
+
+                    <h3 className="text-xl font-bold text-white mb-1">
+                      {step.title}
+                    </h3>
+                    <p className="text-xs font-medium text-gray-400 mb-4">
+                      {step.subtitle}
+                    </p>
+
+                    <p className="text-xs sm:text-sm text-gray-300 leading-relaxed mb-6 font-light">
+                      {step.desc}
+                    </p>
                   </div>
 
-                  <h3 className="text-xl font-bold text-white mb-1">
-                    {step.title}
-                  </h3>
-                  <p className="text-xs font-medium text-gray-400 mb-4">
-                    {step.subtitle}
-                  </p>
-
-                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed mb-6 font-light">
-                    {step.desc}
-                  </p>
+                  <div className="pt-4 border-t border-white/10 space-y-2.5">
+                    {step.details.map((detail, idx) => (
+                      <div key={idx} className="flex items-center gap-2.5 text-xs text-gray-300">
+                        <CheckCircle2 className="w-4 h-4 text-lime-400 shrink-0" />
+                        <span>{detail}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-
-                <div className="pt-4 border-t border-white/10 space-y-2">
-                  {step.details.map((detail, idx) => (
-                    <div key={idx} className="flex items-center gap-2 text-xs text-gray-300">
-                      <span className="w-1.5 h-1.5 rounded-full bg-lime-400"></span>
-                      <span>{detail}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -1212,6 +1378,33 @@ export default function StorefrontPage() {
               >
                 Become a verified merchant &rarr;
               </Link>
+            </div>
+          </div>
+
+          {/* Official Security & Verification Strip */}
+          <div className="py-6 border-t border-white/10 my-8 flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Security & Trust:</span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300 font-medium text-[11px]">
+                <Lock className="w-3.5 h-3.5 text-lime-400" />
+                256-Bit SSL Encrypted
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300 font-medium text-[11px]">
+                <ShieldCheck className="w-3.5 h-3.5 text-lime-400" />
+                100% Escrow Safe
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300 font-medium text-[11px]">
+                <BadgeCheck className="w-3.5 h-3.5 text-lime-400" />
+                KYC Verified Sellers
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300 font-medium text-[11px]">
+                <RotateCcw className="w-3.5 h-3.5 text-lime-400" />
+                14-Day Buyer Guarantee
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-gray-400 text-[11px]">
+              <PackageCheck className="w-4 h-4 text-lime-400" />
+              <span>Official Tracked Courier Milestone Transit</span>
             </div>
           </div>
 

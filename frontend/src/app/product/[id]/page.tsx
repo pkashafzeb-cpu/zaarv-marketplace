@@ -4,7 +4,22 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
-import { ShoppingCart, Star, Truck, ShieldCheck, ArrowLeft, Package, Tag, Award, RotateCcw, Heart } from "lucide-react";
+import { 
+  ShoppingCart, 
+  Star, 
+  Truck, 
+  ShieldCheck, 
+  ArrowLeft, 
+  Package, 
+  Tag, 
+  Award, 
+  RotateCcw, 
+  Heart,
+  BadgeCheck,
+  PackageCheck,
+  Lock,
+  Store
+} from "lucide-react";
 import Link from "next/link";
 import ReviewSection from "@/components/ReviewSection";
 
@@ -288,12 +303,17 @@ export default function ProductDetailPage() {
             <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-2">
               {product.title}
             </h1>
-            <p className="text-sm font-medium text-gray-500 mb-6">
-              Sold by{" "}
-              <Link href={`/store/${product.sellerId}`} className="text-green-800 hover:underline">
-                {product.seller?.store?.name || 'Independent Seller'}
+            <div className="flex flex-wrap items-center gap-2 text-sm text-gray-500 mb-6">
+              <span>Sold by</span>
+              <Link href={`/store/${product.sellerId}`} className="text-green-800 font-bold hover:underline flex items-center gap-1">
+                <Store className="w-4 h-4 text-gray-400" />
+                {product.seller?.store?.name || 'Independent Maker'}
               </Link>
-            </p>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full shadow-2xs">
+                <BadgeCheck className="w-3.5 h-3.5 text-emerald-600 fill-emerald-100" />
+                KYC Verified Seller
+              </span>
+            </div>
 
             {/* Price */}
             <div className="flex items-baseline gap-3 mb-6">
@@ -394,20 +414,37 @@ export default function ProductDetailPage() {
 
             {/* Trust Badges */}
             <div className="grid grid-cols-2 gap-3 mb-8">
-              <div className="flex items-center text-gray-600 bg-gray-50 p-3 rounded-sm border border-gray-100">
-                <Truck className="w-5 h-5 mr-3 text-green-700" />
-                <span className="text-sm font-medium">Fast Shipping</span>
-              </div>
-              <div className="flex items-center text-gray-600 bg-gray-50 p-3 rounded-sm border border-gray-100">
-                <ShieldCheck className="w-5 h-5 mr-3 text-emerald-500" />
-                <span className="text-sm font-medium">Buyer Protection</span>
-              </div>
-              {product.returnProfileId && (
-                <div className="flex items-center text-gray-600 bg-gray-50 p-3 rounded-sm border border-gray-100 col-span-2">
-                  <RotateCcw className="w-5 h-5 mr-3 text-blue-500" />
-                  <span className="text-sm font-medium">Returns Accepted</span>
+              <div className="flex items-center text-gray-700 bg-[#fbfbfa] p-3 rounded-lg border border-gray-200 shadow-2xs">
+                <PackageCheck className="w-5 h-5 mr-2.5 text-blue-600 shrink-0" />
+                <div>
+                  <p className="text-xs font-bold text-gray-900">Tracked Priority</p>
+                  <p className="text-[10px] text-gray-500">Live courier checkpoints</p>
                 </div>
-              )}
+              </div>
+              <div className="flex items-center text-gray-700 bg-[#fbfbfa] p-3 rounded-lg border border-gray-200 shadow-2xs">
+                <ShieldCheck className="w-5 h-5 mr-2.5 text-emerald-600 shrink-0" />
+                <div>
+                  <p className="text-xs font-bold text-gray-900 flex items-center gap-1">
+                    Escrow Protection
+                    <BadgeCheck className="w-3 h-3 text-emerald-600 fill-emerald-100" />
+                  </p>
+                  <p className="text-[10px] text-gray-500">Zero-risk release</p>
+                </div>
+              </div>
+              <div className="flex items-center text-gray-700 bg-[#fbfbfa] p-3 rounded-lg border border-gray-200 shadow-2xs">
+                <Lock className="w-5 h-5 mr-2.5 text-indigo-600 shrink-0" />
+                <div>
+                  <p className="text-xs font-bold text-gray-900">256-Bit SSL</p>
+                  <p className="text-[10px] text-gray-500">Encrypted checkout</p>
+                </div>
+              </div>
+              <div className="flex items-center text-gray-700 bg-[#fbfbfa] p-3 rounded-lg border border-gray-200 shadow-2xs">
+                <RotateCcw className="w-5 h-5 mr-2.5 text-amber-600 shrink-0" />
+                <div>
+                  <p className="text-xs font-bold text-gray-900">14-Day Guarantee</p>
+                  <p className="text-[10px] text-gray-500">Full dispute refund</p>
+                </div>
+              </div>
             </div>
 
             {/* Product identifiers */}
