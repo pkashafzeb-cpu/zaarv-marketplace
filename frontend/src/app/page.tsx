@@ -24,12 +24,10 @@ import {
   Award,
   Gem,
   Shirt,
-  Laptop,
   Palette,
   Dumbbell,
   HeartPulse,
   Wrench,
-  Car,
   Menu,
   X,
   Heart,
@@ -61,14 +59,6 @@ const CATEGORY_EDITORIAL_DATA: Record<string, { image: string; tagline: string }
     image: "https://images.unsplash.com/photo-1590736969955-71cc94801759?w=700&auto=format&fit=crop&q=80",
     tagline: "Handmade Crafts"
   },
-  "Electronics": {
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700&auto=format&fit=crop&q=80",
-    tagline: "Audio & Devices"
-  },
-  "Motors": {
-    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=700&auto=format&fit=crop&q=80",
-    tagline: "Auto & Parts"
-  },
   "Fashion": {
     image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=700&auto=format&fit=crop&q=80",
     tagline: "Designer Style"
@@ -94,8 +84,6 @@ const CATEGORY_EDITORIAL_DATA: Record<string, { image: string; tagline: string }
 const CATEGORY_ICONS: Record<string, any> = {
   "Clothing & Apparel": Shirt,
   "Handicrafts": Gem,
-  "Electronics": Laptop,
-  "Motors": Car,
   "Fashion": Sparkles,
   "Collectibles and Art": Palette,
   "Sports": Dumbbell,
