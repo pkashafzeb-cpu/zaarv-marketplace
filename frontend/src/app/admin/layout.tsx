@@ -102,7 +102,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </button>
         </div>
         
-        <div className="px-4 py-6">
+        <div className="flex-1 overflow-y-auto px-4 py-6 min-h-0">
           <p className="px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
             Platform Management
           </p>

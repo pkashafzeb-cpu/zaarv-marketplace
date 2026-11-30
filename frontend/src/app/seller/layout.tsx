@@ -95,7 +95,7 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
           </button>
         </div>
         
-        <div className="px-3 py-6 flex-1">
+        <div className="px-3 py-6 flex-1 overflow-y-auto min-h-0">
           <nav className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
