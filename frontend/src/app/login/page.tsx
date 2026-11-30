@@ -136,7 +136,7 @@ export default function LoginPage() {
         <img
           src="/login-banner.jpg"
           alt="Welcome to ZAARVE — the next-generation multi-vendor marketplace"
-          className="w-full h-full object-contain object-center"
+          className="w-full h-full object-cover object-top"
         />
       </div>
 
