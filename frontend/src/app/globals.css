@@ -29,3 +29,21 @@ html, body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Floating / bob animation for hero images */
+@keyframes float-updown {
+  0%   { transform: translateY(0px); }
+  50%  { transform: translateY(-18px); }
+  100% { transform: translateY(0px); }
+}
+.animate-float {
+  animation: float-updown 4s ease-in-out infinite;
+}
+@keyframes float-updown-slow {
+  0%   { transform: translateY(0px) rotate(-2deg); }
+  50%  { transform: translateY(-12px) rotate(2deg); }
+  100% { transform: translateY(0px) rotate(-2deg); }
+}
+.animate-float-slow {
+  animation: float-updown-slow 6s ease-in-out infinite;
+}

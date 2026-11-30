@@ -669,35 +669,65 @@ export default function StorefrontPage() {
         </div>
 
         <div className="relative z-10 max-w-7xl 2xl:max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
-          <div className="max-w-2xl">
-            <p className="text-xs sm:text-sm font-bold uppercase tracking-widest text-lime-400 mb-4 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
-              ZAARVE · INDEPENDENT MULTI-VENDOR MARKETPLACE
-            </p>
-            
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight uppercase leading-[0.98] mb-5">
-              <span>DISCOVER INDEPENDENT MAKERS.</span><br />
-              <span className="text-lime-400">DIRECT TO YOUR DOOR.</span>
-            </h1>
+          <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-8">
+            {/* Left: Text */}
+            <div className="flex-1 max-w-2xl">
+              <p className="text-xs sm:text-sm font-bold uppercase tracking-widest text-lime-400 mb-4 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+                ZAARVE · INDEPENDENT MULTI-VENDOR MARKETPLACE
+              </p>
 
-            <p className="text-sm sm:text-base lg:text-lg text-gray-200 mb-8 leading-relaxed font-light max-w-xl">
-              Shop authentic goods from verified merchants with multi-seller order splitting, automated escrow protection, and global tracked shipping.
-            </p>
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight uppercase leading-[0.98] mb-5">
+                <span>DISCOVER INDEPENDENT MAKERS.</span><br />
+                <span className="text-lime-400">DIRECT TO YOUR DOOR.</span>
+              </h1>
 
-            <div className="flex flex-wrap items-center gap-4">
-              <a 
-                href="#marketplace-catalog" 
-                className="bg-lime-400 hover:bg-lime-300 text-[#0a1e13] px-8 py-3.5 text-sm font-extrabold rounded-full transition-all shadow-lg hover:shadow-lime-400/20 inline-flex items-center gap-2"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                Browse Catalog
-              </a>
-              <Link 
-                href="/seller" 
-                className="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-8 py-3.5 text-sm font-bold rounded-full transition-colors backdrop-blur-xs inline-flex items-center gap-1.5"
-              >
-                Sell on ZAARVE <ArrowUpRight className="w-4 h-4 text-lime-400" />
-              </Link>
+              <p className="text-sm sm:text-base lg:text-lg text-gray-200 mb-8 leading-relaxed font-light max-w-xl">
+                Shop authentic goods from verified merchants with multi-seller order splitting, automated escrow protection, and global tracked shipping.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <a
+                  href="#marketplace-catalog"
+                  className="bg-lime-400 hover:bg-lime-300 text-[#0a1e13] px-8 py-3.5 text-sm font-extrabold rounded-full transition-all shadow-lg hover:shadow-lime-400/20 inline-flex items-center gap-2"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  Browse Catalog
+                </a>
+                <Link
+                  href="/seller"
+                  className="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-8 py-3.5 text-sm font-bold rounded-full transition-colors backdrop-blur-xs inline-flex items-center gap-1.5"
+                >
+                  Sell on ZAARVE <ArrowUpRight className="w-4 h-4 text-lime-400" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Right: Floating Pakistani Handicraft Image */}
+            <div className="hidden lg:flex flex-1 items-center justify-center relative">
+              {/* Glow ring behind image */}
+              <div className="absolute w-72 h-72 rounded-full bg-lime-400/10 blur-3xl"></div>
+              {/* Badge: Handcrafted in Pakistan */}
+              <div className="absolute top-4 left-4 z-10 bg-black/60 backdrop-blur-sm border border-lime-400/30 text-lime-400 text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse"></span>
+                Handcrafted in Pakistan
+              </div>
+              <div className="animate-float relative">
+                <div className="w-72 h-80 xl:w-80 xl:h-96 rounded-2xl overflow-hidden border-2 border-lime-400/20 shadow-2xl shadow-black/50">
+                  <img
+                    src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=640&q=80"
+                    alt="Pakistani handicrafts — handmade pottery and artisan crafts"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=640&q=80";
+                    }}
+                  />
+                </div>
+                {/* Small floating badge bottom-right */}
+                <div className="absolute -bottom-4 -right-4 bg-lime-400 text-[#0a1e13] text-xs font-black px-4 py-2 rounded-full shadow-lg animate-float-slow">
+                  🏺 Artisan Made
+                </div>
+              </div>
             </div>
           </div>
         </div>
