@@ -131,24 +131,13 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-white">
-      {/* Left side: Premium Branding (Desktop / Large Tablet) */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-gray-900 overflow-hidden items-center justify-center p-12">
-        {/* Abstract background elements */}
-        <div className="absolute top-0 left-0 w-full h-full opacity-50 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-green-800 via-gray-900 to-black"></div>
-        <div className="absolute w-96 h-96 bg-green-700 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-        <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-green-700 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
-        
-        <div className="relative z-10 flex flex-col items-center text-center px-8">
-          <div className="inline-flex items-center justify-center p-4 bg-white/10 rounded-sm backdrop-blur-md mb-8 border border-white/20">
-            <ShoppingBag className="h-12 w-12 text-green-600" />
-          </div>
-          <h1 className="text-4xl xl:text-5xl font-extrabold text-white tracking-tight mb-4">
-            Welcome to <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-green-300">ZAARVE</span>
-          </h1>
-          <p className="text-base xl:text-lg text-gray-300 max-w-md">
-            The next-generation multi-vendor marketplace. Sign in to manage your store, track your orders, or oversee the platform.
-          </p>
-        </div>
+      {/* Left side: Brand Image Panel (Desktop / Large Tablet) */}
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-white">
+        <img
+          src="/login-banner.jpg"
+          alt="Welcome to ZAARVE — the next-generation multi-vendor marketplace"
+          className="w-full h-full object-cover object-center"
+        />
       </div>
 
       {/* Right side: Modern Login Form */}
