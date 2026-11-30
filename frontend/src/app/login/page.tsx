@@ -132,7 +132,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-white">
       {/* Left side: Brand Image Panel (Desktop / Large Tablet) */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-white">
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-white border-r border-gray-200 shadow-[2px_0_12px_rgba(0,0,0,0.06)]">
         <img
           src="/login-banner.jpg"
           alt="Welcome to ZAARVE — the next-generation multi-vendor marketplace"
