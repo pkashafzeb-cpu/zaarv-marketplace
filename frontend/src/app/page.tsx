@@ -703,29 +703,39 @@ export default function StorefrontPage() {
               </div>
             </div>
 
-            {/* Right: Floating Pakistani Handicraft Image */}
-            <div className="hidden lg:flex flex-1 items-center justify-center relative">
-              {/* Glow ring behind image */}
-              <div className="absolute w-72 h-72 rounded-full bg-lime-400/10 blur-3xl"></div>
-              {/* Badge: Handcrafted in Pakistan */}
-              <div className="absolute top-4 left-4 z-10 bg-black/60 backdrop-blur-sm border border-lime-400/30 text-lime-400 text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse"></span>
-                Handcrafted in Pakistan
-              </div>
-              <div className="animate-float relative">
-                <div className="w-72 h-80 xl:w-80 xl:h-96 rounded-2xl overflow-hidden border-2 border-lime-400/20 shadow-2xl shadow-black/50">
+            {/* Right: Floating Natural-Merged Pakistani Handicraft Image */}
+            <div className="hidden lg:flex flex-1 items-center justify-center relative min-h-[460px]">
+              {/* Soft ambient green glow */}
+              <div className="absolute w-96 h-96 rounded-full bg-lime-400/15 blur-3xl pointer-events-none"></div>
+
+              {/* Floating Wrapper with Up/Down Animation */}
+              <div className="animate-float relative w-full max-w-xl flex items-center justify-center">
+                {/* Seamlessly blended image container — feathered edges with no hard borders */}
+                <div 
+                  className="relative w-full h-[380px] xl:h-[440px] overflow-hidden flex items-center justify-center"
+                  style={{
+                    maskImage: "radial-gradient(ellipse at center, rgba(0,0,0,1) 40%, rgba(0,0,0,0.6) 65%, rgba(0,0,0,0) 88%)",
+                    WebkitMaskImage: "radial-gradient(ellipse at center, rgba(0,0,0,1) 40%, rgba(0,0,0,0.6) 65%, rgba(0,0,0,0) 88%)",
+                  }}
+                >
                   <img
-                    src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=640&q=80"
-                    alt="Pakistani handicrafts — handmade pottery and artisan crafts"
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=640&q=80";
-                    }}
+                    src="/handicrafts-hero.jpg"
+                    alt="Authentic Pakistani Handcrafted Pottery and Artisan Goods"
+                    className="w-full h-full object-cover scale-105"
                   />
+                  {/* Subtle edge blend overlay to match background colors */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#0a1e13]/60 via-transparent to-[#143b27]/60 pointer-events-none"></div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a1e13] via-transparent to-[#0a1e13]/50 pointer-events-none"></div>
                 </div>
-                {/* Small floating badge bottom-right */}
-                <div className="absolute -bottom-4 -right-4 bg-lime-400 text-[#0a1e13] text-xs font-black px-4 py-2 rounded-full shadow-lg animate-float-slow">
-                  🏺 Artisan Made
+
+                {/* Badges placed naturally over the scene */}
+                <div className="absolute top-6 left-6 z-10 bg-black/60 backdrop-blur-md border border-lime-400/40 text-lime-400 text-xs font-bold px-3.5 py-1.5 rounded-full flex items-center gap-2 shadow-lg">
+                  <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+                  Handcrafted in Pakistan
+                </div>
+
+                <div className="absolute -bottom-2 right-8 z-10 bg-lime-400 text-[#0a1e13] text-xs font-black px-4 py-2 rounded-full shadow-xl shadow-lime-400/20 animate-float-slow">
+                  🏺 Authentic Artisan Crafts
                 </div>
               </div>
             </div>
