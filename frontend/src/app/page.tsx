@@ -55,39 +55,39 @@ import api from "@/lib/api";
 const CATEGORY_EDITORIAL_DATA: Record<string, { image: string; tagline: string }> = {
   "Clothing & Apparel": {
     image: "https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=700&auto=format&fit=crop&q=80",
-    tagline: "Artisanal & Tailored Wear"
+    tagline: "Artisanal Wear"
   },
   "Handicrafts": {
     image: "https://images.unsplash.com/photo-1590736969955-71cc94801759?w=700&auto=format&fit=crop&q=80",
-    tagline: "Handmade Pottery & Weaving"
+    tagline: "Handmade Crafts"
   },
   "Electronics": {
     image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700&auto=format&fit=crop&q=80",
-    tagline: "Audio, Gear & Tech"
+    tagline: "Audio & Devices"
   },
   "Motors": {
     image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=700&auto=format&fit=crop&q=80",
-    tagline: "Automotive & Motor Parts"
+    tagline: "Auto & Parts"
   },
   "Fashion": {
     image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=700&auto=format&fit=crop&q=80",
-    tagline: "Designer Accessories & Style"
+    tagline: "Designer Style"
   },
   "Collectibles and Art": {
     image: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=700&auto=format&fit=crop&q=80",
-    tagline: "Fine Art & Antiquities"
+    tagline: "Art & Antiquities"
   },
   "Sports": {
-    image: "https://images.unsplash.com/photo-1517649763962-0c623266ddc0?w=700&auto=format&fit=crop&q=80",
-    tagline: "Athletic & Fitness Gear"
+    image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=700&auto=format&fit=crop&q=80",
+    tagline: "Active & Fitness"
   },
   "Health & Beauty": {
     image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=700&auto=format&fit=crop&q=80",
-    tagline: "Botanical Skincare & Wellness"
+    tagline: "Skincare & Care"
   },
   "Industrial equipment": {
     image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=700&auto=format&fit=crop&q=80",
-    tagline: "Precision Tools & Machinery"
+    tagline: "Tools & Equipment"
   },
 };
 
@@ -812,18 +812,14 @@ export default function StorefrontPage() {
                 tagline: "Verified Goods"
               };
 
-              // If a seller has uploaded a product in this category with an image, feature real uploaded goods
-              const productWithImage = products.find(
-                (p) => (p.categoryId === cat.id || p.category?.id === cat.id) && p.images && p.images.length > 0
-              );
-              const coverImage = productWithImage ? getProductImage(productWithImage) || editorial.image : editorial.image;
               const count = products.filter(p => p.categoryId === cat.id || p.category?.id === cat.id).length;
+              const coverImage = editorial.image;
 
               return (
                 <Link
                   key={cat.id}
                   href={`/search?categoryId=${cat.id}&category=${encodeURIComponent(cat.name)}`}
-                  className="group relative flex flex-col overflow-hidden rounded-2xl bg-gray-900 border border-gray-200/90 shadow-xs hover:shadow-xl hover:border-[#133825] transition-all duration-500 ease-out"
+                  className="group relative flex flex-col overflow-hidden rounded-2xl bg-gray-900 border border-gray-200/90 shadow-xs hover:shadow-2xl hover:border-[#133825] transition-all duration-500 ease-out"
                 >
                   {/* Visual Stage */}
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-950">
@@ -831,11 +827,11 @@ export default function StorefrontPage() {
                       src={coverImage}
                       alt={cat.name}
                       onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).src = editorial.image;
+                        (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&auto=format&fit=crop&q=80";
                       }}
                       className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-110 filter brightness-[0.88] group-hover:brightness-100"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/5 transition-opacity group-hover:opacity-90" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/5 transition-opacity group-hover:opacity-95" />
 
                     {/* Active inventory pill: ONLY when items exist */}
                     {count > 0 && (
@@ -846,15 +842,15 @@ export default function StorefrontPage() {
                     )}
 
                     {/* Bottom Content Overlay */}
-                    <div className="absolute bottom-0 inset-x-0 p-3.5 sm:p-4.5 flex flex-col justify-end text-white">
-                      <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-lime-400/95 mb-0.5 line-clamp-1 drop-shadow-xs">
+                    <div className="absolute bottom-0 inset-x-0 p-3.5 sm:p-4 flex flex-col justify-end text-white">
+                      <p className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-lime-400 mb-0.5 drop-shadow-xs">
                         {editorial.tagline}
                       </p>
                       <h3 className="text-sm sm:text-base font-extrabold text-white tracking-tight leading-snug line-clamp-1 group-hover:text-lime-300 transition-colors drop-shadow-sm">
                         {cat.name}
                       </h3>
-                      <div className="mt-1.5 sm:mt-2 flex items-center gap-1 text-[11px] font-bold text-gray-200 group-hover:text-white transition-colors">
-                        <span>Explore</span>
+                      <div className="mt-1.5 flex items-center gap-1 text-[11px] font-bold text-gray-200 group-hover:text-white transition-colors">
+                        <span>Explore Collection</span>
                         <ArrowRight className="w-3.5 h-3.5 text-lime-400 transition-transform duration-300 group-hover:translate-x-1" />
                       </div>
                     </div>
