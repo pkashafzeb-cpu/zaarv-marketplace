@@ -201,7 +201,10 @@ export default function ProductDetailPage() {
             <div className="w-full max-w-[480px] aspect-square bg-[#f8f8f8] rounded border border-gray-200 relative flex items-center justify-center overflow-hidden p-3 sm:p-4 group">
               {product.images && product.images.length > 0 ? (
                 <img
-                  src={`${imageBase}${product.images[activeImageIndex] || product.images[0]}`}
+                  src={(() => {
+                    const url = product.images[activeImageIndex] || product.images[0];
+                    return url.startsWith('http') ? url : `${imageBase}${url}`;
+                  })()}
                   alt={product.title}
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).src = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=70";
@@ -235,7 +238,7 @@ export default function ProductDetailPage() {
                     }`}
                   >
                     <img
-                      src={`${imageBase}${img}`}
+                      src={img.startsWith('http') ? img : `${imageBase}${img}`}
                       alt={`${product.title} thumbnail ${idx + 1}`}
                       className="max-h-full max-w-full object-contain"
                     />
