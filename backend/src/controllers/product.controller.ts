@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { PrismaClient, ProductStatus } from '@prisma/client';
 import { logAdminAction } from '../utils/audit.util';
+import { isCloudinaryConfigured, uploadBufferToCloudinary } from '../utils/cloudinary';
 
 const prisma = new PrismaClient();
 
@@ -30,14 +31,30 @@ export const upsertProduct = async (req: Request, res: Response) => {
     let uploadedVideos: string[] = [];
 
     if (files && files.length > 0) {
-      files.forEach(file => {
-        const fileUrl = `/uploads/products/${file.filename}`;
-        if (file.mimetype.startsWith('video/')) {
-          uploadedVideos.push(fileUrl);
-        } else {
-          uploadedImages.push(fileUrl);
+      if (isCloudinaryConfigured()) {
+        for (const file of files) {
+          const isVideo = file.mimetype.startsWith('video/');
+          const fileUrl = await uploadBufferToCloudinary(
+            file.buffer,
+            'zaarve/products',
+            isVideo ? 'video' : 'image'
+          );
+          if (isVideo) {
+            uploadedVideos.push(fileUrl);
+          } else {
+            uploadedImages.push(fileUrl);
+          }
         }
-      });
+      } else {
+        files.forEach(file => {
+          const fileUrl = `/uploads/products/${file.filename}`;
+          if (file.mimetype.startsWith('video/')) {
+            uploadedVideos.push(fileUrl);
+          } else {
+            uploadedImages.push(fileUrl);
+          }
+        });
+      }
     }
 
     // Combine existing and newly uploaded media

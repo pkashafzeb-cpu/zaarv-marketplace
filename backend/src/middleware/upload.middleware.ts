@@ -2,6 +2,7 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
+import { isCloudinaryConfigured } from '../utils/cloudinary';
 
 const kycStoragePath = path.join(__dirname, '../../storage/kyc');
 const productStoragePath = path.join(__dirname, '../../storage/products');
@@ -91,7 +92,7 @@ export const uploadKYC = multer({
 });
 
 export const uploadProduct = multer({ 
-  storage: createStorage(productStoragePath),
+  storage: isCloudinaryConfigured() ? multer.memoryStorage() : createStorage(productStoragePath),
   limits: { 
     fileSize: 50 * 1024 * 1024, // 50MB for videos and high-res photos
     files: 20
