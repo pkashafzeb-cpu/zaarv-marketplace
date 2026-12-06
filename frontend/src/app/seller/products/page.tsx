@@ -258,8 +258,9 @@ export default function SellerProductsPage() {
                 </tr>
               ) : (
                 filteredProducts.map((p) => {
-                  const firstImg = p.images && p.images.length > 0
-                    ? `${process.env.NEXT_PUBLIC_BACKEND_URL || 'https://zaarv-marketplace.onrender.com'}${p.images[0]}`
+                  const rawImg = p.images && p.images.length > 0 ? p.images[0] : null;
+                  const firstImg = rawImg
+                    ? (rawImg.startsWith('http') ? rawImg : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'https://zaarv-marketplace.onrender.com'}${rawImg}`)
                     : null;
 
                   return (
