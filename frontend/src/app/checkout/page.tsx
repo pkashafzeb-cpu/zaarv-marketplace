@@ -25,15 +25,55 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<any>(null);
+  const [quote, setQuote] = useState<{
+    subtotalCents: number;
+    shippingCents: number;
+    taxCents: number;
+    discountCents: number;
+    totalAmountCents: number;
+  } | null>(null);
+  const [quoteLoading, setQuoteLoading] = useState(false);
 
   useEffect(() => {
-    const fetchCart = async () => {
+    if (!cart || !cart.items?.length) return;
+    const fetchQuote = async () => {
+      setQuoteLoading(true);
       try {
-        const res = await api.get('/cart');
-        if (res.data.success && res.data.data.items.length > 0) {
-          setCart(res.data.data);
+        const res = await api.post('/checkout/quote', { shippingAddress });
+        if (res.data.success) {
+          setQuote(res.data.data);
+        }
+      } catch (err) {
+        console.error('Failed to fetch checkout quote', err);
+      } finally {
+        setQuoteLoading(false);
+      }
+    };
+    fetchQuote();
+  }, [cart, shippingAddress.country, shippingAddress.zipCode]);
+
+  useEffect(() => {
+    const fetchCartAndAddresses = async () => {
+      try {
+        const [cartRes, addrRes] = await Promise.all([
+          api.get('/cart'),
+          api.get('/customer/addresses').catch(() => null)
+        ]);
+        if (cartRes.data.success && cartRes.data.data.items.length > 0) {
+          setCart(cartRes.data.data);
         } else {
           router.push('/cart'); // empty cart, go back
+        }
+        if (addrRes?.data?.success && Array.isArray(addrRes.data.data) && addrRes.data.data.length > 0) {
+          const defaultAddr = addrRes.data.data.find((a: any) => a.isDefault) || addrRes.data.data[0];
+          setShippingAddress({
+            street1: defaultAddr.street1 || "",
+            street2: defaultAddr.street2 || "",
+            city: defaultAddr.city || "",
+            state: defaultAddr.state || "",
+            zipCode: defaultAddr.zipCode || "",
+            country: defaultAddr.country || "US"
+          });
         }
       } catch (err: any) {
         if (err?.response?.status === 403) {
@@ -43,7 +83,7 @@ export default function CheckoutPage() {
         setLoading(false);
       }
     };
-    fetchCart();
+    fetchCartAndAddresses();
   }, [router]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -55,8 +95,16 @@ export default function CheckoutPage() {
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
-    setProcessing(true);
     setError("");
+
+    // Country-aware postal code validation
+    const zip = shippingAddress.zipCode.trim();
+    if (shippingAddress.country === "US" && !/^\d{5}(-\d{4})?$/.test(zip)) {
+      setError("Please enter a valid US ZIP code (5 digits or ZIP+4, e.g. 90210).");
+      return;
+    }
+
+    setProcessing(true);
 
     try {
       const res = await api.post('/checkout', { shippingAddress, paymentMethod });
@@ -332,15 +380,39 @@ export default function CheckoutPage() {
                 ))}
               </div>
 
-              <div className="border-t border-gray-100 pt-4 space-y-3 text-sm">
-                <div className="flex justify-between text-gray-500">
-                  <span>Shipping</span>
-                  <span className="font-medium text-green-600">Free</span>
+              <div className="border-t border-gray-100 pt-4 space-y-2.5 text-sm">
+                <div className="flex justify-between text-gray-600">
+                  <span>Item Subtotal</span>
+                  <span className="font-medium text-gray-900">
+                    ${((quote ? quote.subtotalCents : (cart?.items.reduce((sum: number, item: any) => sum + (item.product.priceCents * item.quantity), 0) || 0)) / 100).toFixed(2)}
+                  </span>
                 </div>
-                <div className="flex justify-between items-center pt-2">
+                <div className="flex justify-between text-gray-600">
+                  <span>Shipping</span>
+                  {quoteLoading && !quote ? (
+                    <span className="text-gray-400">Calculating...</span>
+                  ) : quote && quote.shippingCents === 0 ? (
+                    <span className="font-medium text-green-600">Free ($0.00)</span>
+                  ) : (
+                    <span className="font-medium text-gray-900">${((quote?.shippingCents || 0) / 100).toFixed(2)}</span>
+                  )}
+                </div>
+                <div className="flex justify-between text-gray-600">
+                  <span>Estimated Tax</span>
+                  <span className="font-medium text-gray-900">
+                    ${((quote?.taxCents || 0) / 100).toFixed(2)}
+                  </span>
+                </div>
+                {quote && quote.discountCents > 0 && (
+                  <div className="flex justify-between text-green-700">
+                    <span>Discount</span>
+                    <span className="font-medium">-${(quote.discountCents / 100).toFixed(2)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between items-center pt-3 border-t border-gray-100">
                   <span className="text-base font-bold text-gray-900">Total to Pay</span>
                   <span className="text-2xl font-black text-green-800">
-                    ${cart ? (cart.items.reduce((sum: number, item: any) => sum + (item.product.priceCents * item.quantity), 0) / 100).toFixed(2) : "0.00"}
+                    ${((quote ? quote.totalAmountCents : (cart?.items.reduce((sum: number, item: any) => sum + (item.product.priceCents * item.quantity), 0) || 0)) / 100).toFixed(2)}
                   </span>
                 </div>
               </div>

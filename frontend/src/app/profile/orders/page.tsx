@@ -228,13 +228,21 @@ export default function CustomerOrdersPage() {
           ))}
         </div>
 
-        {error && (
-          <div className="bg-red-50 text-red-600 p-4 rounded-sm flex items-center mb-6">
-            <AlertCircle className="w-5 h-5 mr-2" /> {error}
+        {error ? (
+          <div className="bg-red-50 border border-red-200 text-red-700 p-6 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div className="flex items-center">
+              <AlertCircle className="w-5 h-5 mr-2 shrink-0" />
+              <span>{error}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => { setError(""); setLoading(true); fetchOrders(); }}
+              className="px-4 py-2 text-xs font-semibold bg-red-600 text-white rounded-sm hover:bg-red-700 self-start sm:self-auto"
+            >
+              Retry
+            </button>
           </div>
-        )}
-
-        {filteredOrders.length === 0 ? (
+        ) : filteredOrders.length === 0 ? (
           <div className="bg-white rounded-sm border border-gray-100 shadow-sm p-16 text-center">
             <Package className="w-16 h-16 text-gray-200 mx-auto mb-4" />
             <h2 className="text-xl font-bold text-gray-900 mb-2">
@@ -254,7 +262,9 @@ export default function CustomerOrdersPage() {
                 <div className="px-6 py-4 bg-gray-50/70 border-b border-gray-100 flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-0.5">Order Placed</p>
-                    <p className="text-sm font-semibold text-gray-900">{new Date(order.createdAt).toLocaleDateString()}</p>
+                    <p className="text-sm font-semibold text-gray-900">
+                      {new Date(order.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </p>
                   </div>
                   <div>
                     <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-0.5">Total Amount</p>
@@ -284,7 +294,11 @@ export default function CustomerOrdersPage() {
                       <div>
                         <h3 className="text-base font-bold text-gray-900">{order.paymentStatus.replace(/_/g, ' ')}</h3>
                         <p className="text-xs text-gray-500">
-                          {order.paymentStatus === 'PENDING_PAYMENT' && "Awaiting payment settlement (COD will be paid on delivery)."}
+                          {order.paymentStatus === 'PENDING_PAYMENT' && (
+                            order.paymentMethod === 'COD'
+                              ? "Cash on Delivery: Pay the courier upon delivery."
+                              : "Card authorization received. Awaiting payment capture."
+                          )}
                           {order.paymentStatus === 'PAID' && "Payment confirmed. Items being prepared."}
                           {order.paymentStatus === 'PROCESSING' && "The sellers are packing your order."}
                           {order.paymentStatus === 'SHIPPED' && "Items are in transit to your address."}

@@ -9,6 +9,107 @@ const paymentProvider = PaymentFactory.getActiveProvider();
 const taxProvider = new BasicTaxProvider();
 const shippingProvider = new ManualShippingProvider();
 
+// Shared authoritative quote calculation used by both /checkout/quote and /checkout
+async function calculateOrderQuote(cartItems: any[], address: { zipCode?: string; country?: string }) {
+  let subtotalCents = 0;
+  const sellerItemsMap: Record<string, any[]> = {};
+
+  for (const item of cartItems) {
+    const unitPriceCents = item.product.priceCents;
+    subtotalCents += unitPriceCents * item.quantity;
+    const sellerId = item.product.sellerId;
+    if (!sellerItemsMap[sellerId]) {
+      sellerItemsMap[sellerId] = [];
+    }
+    sellerItemsMap[sellerId].push(item);
+  }
+
+  let totalShippingCents = 0;
+  for (const [sellerId, items] of Object.entries(sellerItemsMap)) {
+    let profile = items.find(i => i.product.shippingProfile)?.product.shippingProfile;
+    if (!profile) {
+      profile = await prisma.shippingProfile.findFirst({
+        where: { sellerId, isDefault: true }
+      });
+    }
+
+    if (profile) {
+      if (!profile.freeShipping) {
+        totalShippingCents += profile.domesticCostCents;
+      }
+    } else {
+      const fallbackEstimate = await shippingProvider.estimateShipping({
+        originZip: '00000', originCountry: 'PK',
+        destinationZip: address?.zipCode || '00000',
+        destinationCountry: address?.country || 'US',
+        weight: 0
+      });
+      totalShippingCents += fallbackEstimate.costCents;
+    }
+  }
+  const shippingCents = totalShippingCents;
+
+  const taxEstimate = await taxProvider.estimateTaxes({
+    subtotalCents,
+    shippingCents,
+    destinationCountry: address?.country || 'US',
+    destinationZip: address?.zipCode || '00000'
+  });
+  const taxCents = taxEstimate.totalTaxCents;
+  const discountCents = 0;
+  const totalAmountCents = subtotalCents + shippingCents + taxCents - discountCents;
+
+  return {
+    subtotalCents,
+    shippingCents,
+    taxCents,
+    discountCents,
+    totalAmountCents,
+    sellerItemsMap
+  };
+}
+
+export const getCheckoutQuote = async (req: Request, res: Response) => {
+  try {
+    const customerId = req.user!.userId;
+    const { shippingAddress } = req.body;
+
+    const cart = await prisma.cart.findUnique({
+      where: { customerId },
+      include: {
+        items: {
+          include: {
+            product: {
+              include: { shippingProfile: true }
+            }
+          }
+        }
+      }
+    });
+
+    if (!cart || cart.items.length === 0) {
+      return res.status(400).json({ success: false, error: 'Cart is empty' });
+    }
+
+    const quote = await calculateOrderQuote(cart.items, shippingAddress || { country: 'US', zipCode: '00000' });
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        currency: 'USD',
+        subtotalCents: quote.subtotalCents,
+        shippingCents: quote.shippingCents,
+        taxCents: quote.taxCents,
+        discountCents: quote.discountCents,
+        totalAmountCents: quote.totalAmountCents
+      }
+    });
+  } catch (error) {
+    console.error('Error calculating checkout quote:', error);
+    return res.status(500).json({ success: false, error: 'Internal server error' });
+  }
+};
+
 export const checkout = async (req: Request, res: Response) => {
   try {
     const customerId = req.user!.userId;
@@ -48,6 +149,9 @@ export const checkout = async (req: Request, res: Response) => {
     // ====== 2. VALIDATE ADDRESS ======
     if (!shippingAddress || !shippingAddress.zipCode || !shippingAddress.country) {
       return res.status(400).json({ success: false, error: 'Valid shipping address is required' });
+    }
+    if (shippingAddress.country === 'US' && !/^\d{5}(-\d{4})?$/.test(String(shippingAddress.zipCode).trim())) {
+      return res.status(400).json({ success: false, error: 'Please enter a valid US ZIP code (5 digits or ZIP+4).' });
     }
     const address = shippingAddress;
 

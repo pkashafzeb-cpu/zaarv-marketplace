@@ -12,8 +12,14 @@ export default function SellerOrdersPage() {
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [trackingInputs, setTrackingInputs] = useState<Record<string, { carrier: string; trackingNumber: string }>>({});
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get("search");
+      if (q) setSearchQuery(q);
+    }
     fetchOrders();
   }, []);
 
@@ -98,15 +104,57 @@ export default function SellerOrdersPage() {
         <div className="flex justify-center py-16">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-800"></div>
         </div>
-      ) : orders.length === 0 ? (
-        <div className="bg-white rounded-sm border border-gray-100 shadow-sm p-16 text-center">
-          <Package className="w-16 h-16 text-gray-200 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-gray-900 mb-2">No orders yet</h2>
-          <p className="text-gray-500">When customers buy your products, orders will appear here.</p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {orders.map((order) => (
+      ) : (() => {
+        const q = searchQuery.trim().toLowerCase();
+        const filteredOrders = q
+          ? orders.filter((o) => {
+              const buyerId = (o.masterOrderId || "").toLowerCase();
+              const sellerOrderId = (o.id || "").toLowerCase();
+              const itemMatch = (o.items || []).some(
+                (i: any) =>
+                  (i.product?.title || "").toLowerCase().includes(q) ||
+                  (i.product?.sku || "").toLowerCase().includes(q)
+              );
+              return buyerId.includes(q) || sellerOrderId.includes(q) || itemMatch;
+            })
+          : orders;
+
+        if (filteredOrders.length === 0) {
+          return (
+            <div className="bg-white rounded-sm border border-gray-100 shadow-sm p-16 text-center">
+              <Package className="w-16 h-16 text-gray-200 mx-auto mb-4" />
+              <h3 className="text-lg font-bold text-gray-900">
+                {q ? `No orders matching "${searchQuery}"` : "No orders yet"}
+              </h3>
+              <p className="text-sm text-gray-500 mt-1">
+                {q ? "Check the buyer order ID, seller fulfillment ID, or SKU and try again." : "Orders from customers will appear here."}
+              </p>
+              {q && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="mt-4 px-4 py-2 text-xs font-semibold bg-green-800 text-white rounded-sm hover:bg-green-900"
+                >
+                  Clear search
+                </button>
+              )}
+            </div>
+          );
+        }
+
+        return (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                aria-label="Filter orders by buyer order ID, seller order ID, or SKU"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by buyer order ID, seller order ID, or SKU..."
+                className="w-full max-w-md px-3 py-2 text-sm border border-gray-200 rounded-sm bg-white focus:outline-none focus:ring-1 focus:ring-green-800"
+              />
+            </div>
+            {filteredOrders.map((order) => (
             <div key={order.id} className="bg-white rounded-sm border border-gray-100 shadow-sm overflow-hidden">
               {/* Order Header */}
               <button 
@@ -257,7 +305,8 @@ export default function SellerOrdersPage() {
             </div>
           ))}
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

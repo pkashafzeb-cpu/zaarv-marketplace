@@ -27,17 +27,21 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
   const [mounted, setMounted] = useState(false);
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [headerSearch, setHeaderSearch] = useState("");
 
   useEffect(() => {
     setMounted(true);
-    if (!isAuthenticated || user?.role !== "SELLER") {
-      router.push("/login");
-    }
-    // Default open on desktop
     if (typeof window !== "undefined" && window.innerWidth >= 1024) {
       setSidebarOpen(true);
     }
-  }, [isAuthenticated, user, router]);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    if (!isAuthenticated || user?.role !== "SELLER") {
+      router.push(`/login?redirect=${encodeURIComponent(pathname || "/seller")}`);
+    }
+  }, [mounted, isAuthenticated, user, router, pathname]);
 
   useEffect(() => {
     if (isSidebarOpen && typeof window !== "undefined" && window.innerWidth < 1024) {
@@ -159,21 +163,36 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
         <header className="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0">
           <div className="flex items-center gap-4">
             <button 
+              type="button"
+              aria-label="Open seller navigation"
+              aria-expanded={isSidebarOpen}
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden text-gray-500 hover:text-gray-700"
+              className="lg:hidden p-1.5 text-gray-500 hover:text-gray-700 rounded-sm focus:outline-none focus:ring-2 focus:ring-green-800"
             >
               <Menu className="h-6 w-6" />
             </button>
-            <div className="hidden md:flex relative">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = headerSearch.trim();
+                if (q) {
+                  router.push(`/seller/orders?search=${encodeURIComponent(q)}`);
+                }
+              }}
+              className="hidden md:flex relative"
+            >
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <Search className="h-4 w-4 text-gray-400" />
               </div>
               <input
                 type="text"
+                aria-label="Search orders or products"
+                value={headerSearch}
+                onChange={(e) => setHeaderSearch(e.target.value)}
                 className="block w-64 pl-10 pr-3 py-2 border border-gray-200 rounded-sm text-sm bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-green-800 focus:border-green-800 transition-all"
                 placeholder="Search orders, products..."
               />
-            </div>
+            </form>
           </div>
           <div className="flex items-center gap-4">
             <div className="text-sm font-medium text-gray-500 hidden sm:block px-3 border-r border-gray-200">

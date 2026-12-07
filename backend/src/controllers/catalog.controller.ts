@@ -275,7 +275,25 @@ export const getStorePublic = async (req: Request, res: Response) => {
     });
 
     if (!store) {
-      return res.status(404).json({ success: false, error: 'Store not found' });
+      const sellerUser = await prisma.user.findFirst({
+        where: { id: sellerId as string, role: 'SELLER', isActive: true },
+        select: { id: true, createdAt: true }
+      });
+      if (!sellerUser) {
+        return res.status(404).json({ success: false, error: 'Store not found' });
+      }
+      store = {
+        id: sellerUser.id,
+        sellerId: sellerUser.id,
+        name: 'Independent Maker',
+        description: 'Verified independent merchant on ZAARVE.',
+        logoUrl: null,
+        bannerUrl: null,
+        isActive: true,
+        createdAt: sellerUser.createdAt,
+        updatedAt: sellerUser.createdAt,
+        seller: sellerUser
+      } as any;
     }
 
     // Filter products within store
