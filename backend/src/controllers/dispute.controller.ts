@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { logAdminAction } from '../utils/audit.util';
+import { isCloudinaryConfigured, uploadBufferToCloudinary } from '../utils/cloudinary';
 
 const prisma = new PrismaClient();
 
@@ -24,8 +25,29 @@ export const openDispute = async (req: Request, res: Response) => {
       return res.status(403).json({ success: false, error: 'Unauthorized' });
     }
 
+    let finalEvidenceUrl = evidenceUrl || null;
+    if (req.file) {
+      if (isCloudinaryConfigured()) {
+        finalEvidenceUrl = await uploadBufferToCloudinary(req.file.buffer, 'zaarve/disputes', 'image');
+      } else {
+        finalEvidenceUrl = `/uploads/evidence/${req.file.filename}`;
+      }
+    }
+
     const dispute = await prisma.dispute.create({
-      data: { sellerOrderId, reason, evidenceUrl, status: 'OPEN' }
+      data: { sellerOrderId, reason, evidenceUrl: finalEvidenceUrl, status: 'OPEN' }
+    });
+
+    // Notify seller of new dispute
+    await prisma.notification.create({
+      data: {
+        userId: sellerOrder.sellerId,
+        type: 'DISPUTE',
+        category: 'DISPUTE',
+        title: 'New Dispute Opened',
+        message: `A customer opened a dispute on order #${sellerOrder.masterOrderId.slice(0, 8).toUpperCase()}.`,
+        link: `/seller/disputes`
+      }
     });
 
     return res.status(201).json({ success: true, data: dispute });

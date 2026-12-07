@@ -252,6 +252,18 @@ export const checkout = async (req: Request, res: Response) => {
         }
       });
 
+      // Notify customer of order placement
+      await tx.notification.create({
+        data: {
+          userId: customerId,
+          type: 'ORDER',
+          category: 'ORDER',
+          title: 'Order Placed',
+          message: `Your order #${masterOrder.id.slice(0, 8).toUpperCase()} ($${(totalAmountCents / 100).toFixed(2)}) has been placed.`,
+          link: `/profile/orders`
+        }
+      });
+
       // Create Seller Orders + Order Items + Decrement Stock
       for (const [sellerId, items] of Object.entries(sellerItemsMap)) {
         let sellerSubtotal = 0;
@@ -267,6 +279,18 @@ export const checkout = async (req: Request, res: Response) => {
             subtotalCents: sellerSubtotal,
             commissionCents,
             status: 'PENDING_PAYMENT'
+          }
+        });
+
+        // Notify seller of new incoming order
+        await tx.notification.create({
+          data: {
+            userId: sellerId,
+            type: 'ORDER',
+            category: 'ORDER',
+            title: 'New Order Received',
+            message: `New order #${masterOrder.id.slice(0, 8).toUpperCase()} ($${(sellerSubtotal / 100).toFixed(2)}) is awaiting fulfillment.`,
+            link: `/seller/orders?search=${masterOrder.id}`
           }
         });
 

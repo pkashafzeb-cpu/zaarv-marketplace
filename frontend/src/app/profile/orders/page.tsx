@@ -108,6 +108,8 @@ export default function CustomerOrdersPage() {
   const [disputeReason, setDisputeReason] = useState("Damaged or Broken Item");
   const [disputeNotes, setDisputeNotes] = useState("");
   const [disputeEvidence, setDisputeEvidence] = useState("");
+  const [disputeFile, setDisputeFile] = useState<File | null>(null);
+  const [disputePreview, setDisputePreview] = useState<string | null>(null);
   const [disputeSubmitting, setDisputeSubmitting] = useState(false);
 
   useEffect(() => {
@@ -147,6 +149,8 @@ export default function CustomerOrdersPage() {
     setDisputeReason("Damaged or Broken Item");
     setDisputeNotes("");
     setDisputeEvidence("");
+    setDisputeFile(null);
+    setDisputePreview(null);
   };
 
   const handleSubmitDispute = async (e: React.FormEvent) => {
@@ -155,10 +159,16 @@ export default function CustomerOrdersPage() {
     setDisputeSubmitting(true);
     try {
       const fullReason = `${disputeReason}: ${disputeNotes}`;
-      const res = await api.post('/disputes', {
-        sellerOrderId: disputeModal.sellerOrderId,
-        reason: fullReason,
-        evidenceUrl: disputeEvidence || undefined,
+      const formData = new FormData();
+      formData.append('sellerOrderId', disputeModal.sellerOrderId);
+      formData.append('reason', fullReason);
+      if (disputeFile) {
+        formData.append('evidence', disputeFile);
+      } else if (disputeEvidence) {
+        formData.append('evidenceUrl', disputeEvidence);
+      }
+      const res = await api.post('/disputes', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
       });
       if (res.data.success) {
         alert("Dispute & return request opened successfully! The admin and seller have been alerted.");
@@ -469,11 +479,44 @@ export default function CustomerOrdersPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">Photo / Evidence URL (Optional)</label>
+                  <label htmlFor="dispute-photo-file" className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Attach Photo Evidence (Optional · JPG, PNG, WebP up to 10MB)
+                  </label>
+                  <input
+                    id="dispute-photo-file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      if (file.size > 10 * 1024 * 1024) {
+                        alert("File size must be under 10MB.");
+                        return;
+                      }
+                      setDisputeFile(file);
+                      setDisputePreview(URL.createObjectURL(file));
+                    }}
+                    className="w-full text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-sm file:border-0 file:text-xs file:font-semibold file:bg-green-50 file:text-green-800 hover:file:bg-green-100 mb-2"
+                  />
+                  {disputePreview && (
+                    <div className="relative inline-block mb-2">
+                      <img src={disputePreview} alt="Dispute evidence preview" className="h-20 w-20 object-cover rounded-sm border border-gray-200" />
+                      <button
+                        type="button"
+                        aria-label="Remove selected photo"
+                        onClick={() => { setDisputeFile(null); setDisputePreview(null); }}
+                        className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )}
                   <input
                     type="url"
+                    aria-label="Or paste evidence image URL"
                     value={disputeEvidence}
                     onChange={e => setDisputeEvidence(e.target.value)}
-                    placeholder="https://example.com/photo.jpg"
+                    placeholder="Or paste photo URL (https://...)"
                     className="w-full text-sm border border-gray-200 rounded-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-green-800 bg-gray-50 focus:bg-white"
                   />
                 </div>
