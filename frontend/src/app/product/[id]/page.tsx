@@ -117,7 +117,17 @@ export default function ProductDetailPage() {
 
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
-      router.push(`/login?redirect=/product/${id}`);
+      if (typeof window !== "undefined") {
+        localStorage.setItem(
+          "zaarve_pending_cart",
+          JSON.stringify({
+            productId: id,
+            variantId: selectedVariant?.id || null,
+            quantity: 1,
+          })
+        );
+      }
+      router.push(`/login?redirect=/cart`);
       return;
     }
 

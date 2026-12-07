@@ -57,6 +57,26 @@ export default function LoginPage() {
       if (res.data.success) {
         const { user, token } = res.data.data;
         setAuth(user, token);
+
+        // Merge pending guest cart item once if present
+        if (user.role === "CUSTOMER" && typeof window !== "undefined") {
+          const pendingRaw = localStorage.getItem("zaarve_pending_cart");
+          if (pendingRaw) {
+            localStorage.removeItem("zaarve_pending_cart");
+            try {
+              const pending = JSON.parse(pendingRaw);
+              if (pending?.productId) {
+                await api.post("/cart", {
+                  productId: pending.productId,
+                  quantity: pending.quantity || 1,
+                  ...(pending.variantId ? { variantId: pending.variantId } : {}),
+                });
+              }
+            } catch (mergeErr) {
+              console.error("Failed to merge pending guest cart item", mergeErr);
+            }
+          }
+        }
         
         if (redirectPath) {
           router.push(redirectPath);
