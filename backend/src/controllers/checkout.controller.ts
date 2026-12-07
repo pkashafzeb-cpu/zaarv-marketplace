@@ -271,13 +271,16 @@ export const checkout = async (req: Request, res: Response) => {
         });
 
         for (const item of items) {
-          // Create order item with price snapshot
+          // Create order item with price & variant snapshot
           await tx.orderItem.create({
             data: {
               sellerOrderId: sellerOrder.id,
               productId: item.productId,
+              variantId: item.variantId || null,
+              variantSku: item.variantSku || null,
+              variantLabel: item.variantLabel || null,
               quantity: item.quantity,
-              priceAtPurchase: item.product.priceCents
+              priceAtPurchase: item.variantPriceCents ?? item.product.priceCents
             }
           });
 

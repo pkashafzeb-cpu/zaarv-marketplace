@@ -12,7 +12,7 @@ import { uploadEvidence } from '../middleware/upload.middleware';
 const router = Router();
 
 // Customer opens a dispute / return request
-router.post('/', requireAuth, requireRole(['CUSTOMER']), openDispute);
+router.post('/', requireAuth, requireRole(['CUSTOMER']), uploadEvidence.single('evidence'), openDispute);
 
 // Seller routes (Task 3.4)
 router.get('/seller', requireAuth, requireRole(['SELLER']), getSellerDisputes);

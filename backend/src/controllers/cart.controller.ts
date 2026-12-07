@@ -52,7 +52,7 @@ export const getCart = async (req: Request, res: Response) => {
 export const addToCart = async (req: Request, res: Response) => {
   try {
     const customerId = req.user!.userId;
-    const { productId, quantity } = req.body;
+    const { productId, quantity, variantId } = req.body;
 
     if (!productId || !quantity || quantity < 1) {
       return res.status(400).json({ success: false, error: 'productId and quantity (>= 1) are required' });
@@ -64,19 +64,41 @@ export const addToCart = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: 'Product not found or not available' });
     }
 
+    let availableStock = product.stock;
+    let variantSku: string | null = null;
+    let variantLabel: string | null = null;
+    let variantPriceCents: number | null = null;
+
+    if (variantId) {
+      const variant = await prisma.productVariant.findUnique({ where: { id: variantId } });
+      if (!variant || variant.productId !== productId || !variant.isActive) {
+        return res.status(404).json({ success: false, error: 'Selected variant not found or unavailable' });
+      }
+      availableStock = variant.stock;
+      variantSku = variant.sku || null;
+      variantPriceCents = variant.priceCents;
+      if (variant.options && typeof variant.options === 'object') {
+        variantLabel = Object.entries(variant.options as Record<string, string>)
+          .map(([k, v]) => `${k}: ${v}`)
+          .join(', ');
+      }
+    }
+
     // Check stock
-    if (product.stock < quantity) {
+    if (availableStock < quantity) {
       return res.status(400).json({ success: false, error: 'Insufficient stock' });
     }
 
     const cart = await getOrCreateCart(customerId);
 
-    // Check if item already in cart
-    const existingItem = cart.items.find(item => item.productId === productId);
+    // Match by productId AND variantId so different variants remain separate cart lines
+    const existingItem = cart.items.find(
+      item => item.productId === productId && (item.variantId || null) === (variantId || null)
+    );
 
     if (existingItem) {
       const newQty = existingItem.quantity + quantity;
-      if (newQty > product.stock) {
+      if (newQty > availableStock) {
         return res.status(400).json({ success: false, error: 'Total quantity exceeds available stock' });
       }
       await prisma.cartItem.update({
@@ -85,7 +107,15 @@ export const addToCart = async (req: Request, res: Response) => {
       });
     } else {
       await prisma.cartItem.create({
-        data: { cartId: cart.id, productId, quantity }
+        data: {
+          cartId: cart.id,
+          productId,
+          variantId: variantId || null,
+          variantSku,
+          variantLabel,
+          variantPriceCents,
+          quantity
+        }
       });
     }
 

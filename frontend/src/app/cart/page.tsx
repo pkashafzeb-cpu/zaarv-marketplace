@@ -37,6 +37,23 @@ export default function CartPage() {
     }
   };
 
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  const updateQuantity = async (itemId: string, newQty: number) => {
+    if (newQty < 1 || updatingId) return;
+    setUpdatingId(itemId);
+    try {
+      const res = await api.put(`/cart/items/${itemId}`, { quantity: newQty });
+      if (res.data.success) {
+        setCart(res.data.data);
+      }
+    } catch (err: any) {
+      alert(err?.response?.data?.error || "Failed to update quantity");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   const removeItem = async (itemId: string) => {
     try {
       await api.delete(`/cart/item/${itemId}`);
@@ -103,10 +120,39 @@ export default function CartPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="text-sm sm:text-base font-bold text-gray-900 mb-1 truncate">{item.product?.title}</h3>
-                      <p className="text-xs text-gray-500 mb-2 truncate">Sold by: {item.product?.seller?.store?.name || "Marketplace Seller"}</p>
+                      {item.variantLabel && (
+                        <p className="text-xs font-medium text-green-800 mb-1">
+                          {item.variantLabel}{item.variantSku ? ` · SKU: ${item.variantSku}` : ""}
+                        </p>
+                      )}
+                      <p className="text-xs text-gray-500 mb-2 truncate">Sold by: {item.product?.seller?.store?.name || "Independent Maker"}</p>
                       <div className="flex items-center gap-3">
-                        <span className="text-base sm:text-lg font-black text-gray-900">${((item.product?.priceCents || 0) / 100).toFixed(2)}</span>
-                        <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-0.5 rounded-full">Qty: {item.quantity}</span>
+                        <span className="text-base sm:text-lg font-black text-gray-900">
+                          ${(((item.variantPriceCents ?? item.product?.priceCents) || 0) / 100).toFixed(2)}
+                        </span>
+                        <div className="inline-flex items-center border border-gray-200 rounded-sm bg-gray-50">
+                          <button
+                            type="button"
+                            aria-label={`Decrease quantity for ${item.product?.title}`}
+                            disabled={item.quantity <= 1 || updatingId === item.id}
+                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                            className="px-2.5 py-1 text-sm font-bold text-gray-700 hover:bg-gray-200 disabled:opacity-40"
+                          >
+                            −
+                          </button>
+                          <span className="px-3 py-1 text-xs font-semibold text-gray-900 min-w-[2rem] text-center">
+                            {updatingId === item.id ? "..." : item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`Increase quantity for ${item.product?.title}`}
+                            disabled={updatingId === item.id}
+                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                            className="px-2.5 py-1 text-sm font-bold text-gray-700 hover:bg-gray-200 disabled:opacity-40"
+                          >
+                            +
+                          </button>
+                        </div>
                       </div>
                     </div>
                     <button 

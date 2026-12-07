@@ -104,6 +104,7 @@ const evidenceStoragePath = path.join(__dirname, '../../storage/evidence');
 if (!fs.existsSync(evidenceStoragePath)) fs.mkdirSync(evidenceStoragePath, { recursive: true });
 
 export const uploadEvidence = multer({
+  storage: isCloudinaryConfigured() ? multer.memoryStorage() : createStorage(evidenceStoragePath),
   storage: createStorage(evidenceStoragePath),
   limits: {
     fileSize: 15 * 1024 * 1024, // 15MB for evidence documents/images
