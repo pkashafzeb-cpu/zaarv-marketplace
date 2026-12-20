@@ -8,8 +8,8 @@ import { Lock, Mail, ArrowRight, ShoppingBag, KeyRound, X, CheckCircle2, AlertCi
 import Link from "next/link";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("admin@zaarv.com");
-  const [password, setPassword] = useState("Admin123!");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
