@@ -1,13 +1,15 @@
 import { IPaymentProvider } from './interfaces/IPaymentProvider';
 import { MockPaymentProvider } from './providers/MockPaymentProvider';
+import { SquarePaymentProvider } from './providers/SquarePaymentProvider';
 
 export class PaymentFactory {
     static getActiveProvider(): IPaymentProvider {
-        // Here we could check process.env.PAYMENT_PROVIDER
-        // e.g., if (process.env.PAYMENT_PROVIDER === 'stripe') return new StripePaymentProvider();
-        
-        // For now, always return the Mock provider as per the guardrail requirements
-        // until the client decides on the actual gateway.
+        if (
+            process.env.PAYMENT_PROVIDER === 'square' ||
+            (process.env.SQUARE_ACCESS_TOKEN && process.env.SQUARE_LOCATION_ID)
+        ) {
+            return new SquarePaymentProvider();
+        }
         return new MockPaymentProvider();
     }
 }
