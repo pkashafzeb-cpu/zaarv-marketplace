@@ -222,17 +222,25 @@ export const checkout = async (req: Request, res: Response) => {
     // ====== 6. CREATE PAYMENT SESSION ======
     let paymentSession = { sessionId: 'COD_PAYMENT_PENDING', checkoutUrl: null as string | null, clientSecret: null as string | null };
     if (selectedMethod === 'CARD') {
-      const externalSession = await paymentProvider.createPaymentSession({
-        orderId: idempotencyKey || `order_${Date.now()}`,
-        amountInCents: totalAmountCents,
-        currency: 'USD',
-        customerEmail: '' // We'd fetch from user, simplified
-      });
-      paymentSession = {
-        sessionId: externalSession.sessionId,
-        checkoutUrl: externalSession.checkoutUrl,
-        clientSecret: externalSession.clientSecret || null
-      };
+      try {
+        const externalSession = await paymentProvider.createPaymentSession({
+          orderId: idempotencyKey || `order_${Date.now()}`,
+          amountInCents: totalAmountCents,
+          currency: 'USD',
+          customerEmail: ''
+        });
+        paymentSession = {
+          sessionId: externalSession.sessionId,
+          checkoutUrl: externalSession.checkoutUrl,
+          clientSecret: externalSession.clientSecret || null
+        };
+      } catch (payErr: any) {
+        console.error('Payment session error:', payErr);
+        return res.status(400).json({
+          success: false,
+          error: payErr?.message || 'Payment provider failed to initialize checkout'
+        });
+      }
     }
 
     // ====== 7. ATOMIC TRANSACTION: Create Orders + Decrement Stock ======
