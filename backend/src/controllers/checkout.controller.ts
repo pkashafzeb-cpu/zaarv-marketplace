@@ -106,7 +106,7 @@ export const getCheckoutQuote = async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error('Error calculating checkout quote:', error);
-    return res.status(500).json({ success: false, error: 'Internal server error' });
+    return res.status(500).json({ success: false, error: error?.message || 'Internal server error' });
   }
 };
 
@@ -365,6 +365,6 @@ export const checkout = async (req: Request, res: Response) => {
     if (error.message?.startsWith('Oversell prevented')) {
       return res.status(409).json({ success: false, error: error.message });
     }
-    return res.status(500).json({ success: false, error: 'Internal server error' });
+    return res.status(500).json({ success: false, error: error?.message || 'Internal server error' });
   }
 };
