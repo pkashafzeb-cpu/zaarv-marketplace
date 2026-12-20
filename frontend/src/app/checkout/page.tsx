@@ -109,6 +109,11 @@ export default function CheckoutPage() {
     try {
       const res = await api.post('/checkout', { shippingAddress, paymentMethod });
       if (res.data.success) {
+        const checkoutUrl = res.data.data?.paymentSession?.checkoutUrl;
+        if (paymentMethod === "CARD" && checkoutUrl) {
+          window.location.href = checkoutUrl;
+          return;
+        }
         setConfirmedOrder(res.data.data?.masterOrder);
         setSuccess(true);
       }
